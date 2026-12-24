@@ -9,6 +9,9 @@
 <meta property="og:title" content="উত্তর বন্দর ব্লাড ডোনেশন গ্রুপ">
 <meta property="og:description" content="এক ফোঁটা রক্ত, একটি নতুন জীবন।">
 <!-- ছবি আপলোড করে পূর্ণ লিংক দিন: <meta property="og:image" content="https://your-site/cover.jpg"> -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#dc2626">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2S6 15 6 21a10 10 0 0 0 20 0C26 15 16 2 16 2Z' fill='%23dc2626'/%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -144,6 +147,17 @@ body{font-family:'Inter','Hind Siliguri',sans-serif;background:#f8fafc;color:#0f
     </div>
     <div id="me-box" class="hidden grid gap-3">
       <div id="me-donations"></div>
+      <form id="avail-form" class="grid gap-2 rounded-2xl p-3 bg-slate-50" onsubmit="saveAvailability(event)">
+        <b class="text-sm" data-t="When can you give blood?|কখন রক্ত দিতে পারবেন?"></b>
+        <label class="text-sm font-bold"><input type="checkbox" id="av-on"> <span data-t="I am available|আমি রক্ত দিতে available"></span></label>
+        <p class="text-xs text-slate-500" data-t="If off, your number is hidden.|বন্ধ রাখলে আপনার নম্বর লুকানো থাকবে।"></p>
+        <div id="av-days" class="flex flex-wrap gap-3 text-xs"></div>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <label><span data-t="From|কয়টা থেকে"></span><input id="av-from" type="time" class="inp"></label>
+          <label><span data-t="To|কয়টা পর্যন্ত"></span><input id="av-to" type="time" class="inp"></label></div>
+        <p class="text-xs text-slate-500" data-t="Leave both empty for any time.|যেকোনো সময় হলে দুটোই খালি রাখুন।"></p>
+        <button class="btn dark" data-t="Save availability|সময় সেভ করুন"></button>
+      </form>
     <form id="edit-form" class="grid gap-3" onsubmit="saveMe(event)">
       <div class="flex items-center gap-3"><div id="e-avatar"></div>
         <label class="text-xs font-bold flex-1 min-w-0"><span data-t="Change photo|ছবি বদলান"></span><input id="e-photo" type="file" accept="image/*" class="inp"></label></div>
@@ -195,7 +209,7 @@ body{font-family:'Inter','Hind Siliguri',sans-serif;background:#f8fafc;color:#0f
   <p class="font-bold text-white">Uttar Bandar Blood Donation Group</p>
   <p>Anowara, Karnaphuli, Chattogram • Est. 2020<br><a href="tel:+8801771416465">+880 1771-416465</a></p>
   <p class="mt-3"><a href="https://www.facebook.com/share/1Fih6K83wC/" target="_blank" rel="noopener"><i class="fa-brands fa-facebook text-xl"></i></a></p>
-  <button class="btn soft mt-3" onclick="openAdmin()">Admin / Moderator</button>
+  <div class="flex flex-wrap justify-center gap-2 mt-3"><button id="install-btn" class="btn red" onclick="installApp()" data-t="Install app|অ্যাপ ইনস্টল করুন"></button><button class="btn soft" onclick="openAdmin()">Admin / Moderator</button></div>
 </footer>
 
 <div id="req-modal" class="modal hidden">
@@ -289,7 +303,8 @@ const local = {
     if (fn === 'public_gallery') return (s.g || []).map(({ photos: _, image, ...g }) => { const p = eventPhotos(s.g.find(x => x.id === g.id)); return { ...g, image: p[0]?.image, count: p.length }; });
     if (fn === 'public_event_photos') { const g = (s.g || []).find(x => x.id === a.p_id); return g ? eventPhotos(g) : []; }
     if (fn === 'public_donors') return s.d.map(({phone,nid,trx,code,method,...x}) => ({...x, is_member: x.status === 'verified'}));
-    if (fn === 'donor_phone') return s.d.find(x => x.id === a.p_id)?.phone;
+    if (fn === 'donor_phone') return s.d.find(x => x.id === a.p_id && x.available !== false)?.phone;
+    if (fn === 'public_photo') return (s.g || []).flatMap(eventPhotos).find(x => x.id === a.p_id)?.image;
     if (fn === 'public_requests') return s.r.filter(x => x.open && Date.now() - x.created < 7*864e5);
     if (fn === 'register_donor' || fn === 'staff_add_donor') {
       const p = a.p;
@@ -307,6 +322,9 @@ const local = {
       Object.assign(d, a.p);
     } else if (fn === 'set_photo') {
       const d = me(); if (!d) return 'wrong'; d.photo = a.p_photo;
+    } else if (fn === 'set_availability') {
+      const d = me(); if (!d) return 'wrong';
+      Object.assign(d, { available: a.p_available, avail_days: a.p_days, time_from: a.p_from || null, time_to: a.p_to || null });
     } else if (fn === 'delete_me') {
       const d = me(); if (!d) return 'wrong'; s.d = s.d.filter(x => x !== d);
     } else if (fn === 'upgrade_me') {
@@ -437,7 +455,17 @@ async function loadMe() {
   const d = r.me;
   for (const [id, k] of [['name','name'],['phone','phone'],['blood','blood'],['gender','gender'],['age','age'],['weight','weight'],['div','division'],['area','area'],['count','donations'],['last','last_donation']]) $('e-'+id).value = d[k] ?? '';
   fillDistricts('e'); $('e-dist').value = d.district;
+  $('av-on').checked = d.available !== false; $('av-from').value = d.time_from || ''; $('av-to').value = d.time_to || '';
+  $('av-days').innerHTML = DAYS.map((n, i) => `<label><input type="checkbox" value="${i}" ${availDays(d).includes(i) ? 'checked' : ''}> ${tx(n)}</label>`).join('');
   $('e-last').max = today(); $('e-avatar').innerHTML = avatar(d, 4); $('me-donations').innerHTML = postBadge(donors.find(x => x.id === d.id) || {}) + donationBox(d); hide('login-box'); show('me-box');
+}
+async function saveAvailability(e) {
+  e.preventDefault();
+  const a = myAuth(); if (!a) return;
+  const p_days = [...document.querySelectorAll('#av-days input:checked')].map(x => +x.value), p_from = $('av-from').value.slice(0, 5), p_to = $('av-to').value.slice(0, 5);
+  if (!p_days.length) return toast(tx('Choose at least one day, or turn off available|অন্তত একটি দিন বাছুন, না হলে available বন্ধ করুন'), false);
+  if (!p_from !== !p_to) return toast(tx('Fill both times or neither|দুটো সময়ই দিন, অথবা দুটোই খালি রাখুন'), false);
+  if (await act('set_availability', { ...a, p_available: $('av-on').checked, p_days, p_from, p_to })) await loadMe();
 }
 function logoutMe() {
   $('m-code').value = ''; $('edit-form').reset(); hide('me-box'); show('login-box');
@@ -485,6 +513,26 @@ async function sendFeedback(e) {
 }
 
 /* ---------- দেখানো ---------- */
+const DAYS = ['Sun|রবি','Mon|সোম','Tue|মঙ্গল','Wed|বুধ','Thu|বৃহঃ','Fri|শুক্র','Sat|শনি'];
+const availDays = d => d.avail_days || [0,1,2,3,4,5,6];
+// বাংলাদেশের সময় অনুযায়ী
+function inWindow(d) {
+  const t = new Date(Date.now() + 6 * 36e5), now = t.toISOString().slice(11, 16), from = d.time_from, to = d.time_to;
+  let day = t.getUTCDay();
+  if (from && to && from !== to) {
+    if (from < to) { if (now < from || now >= to) return false; }
+    else { if (now >= to && now < from) return false; if (now < to) day = (day + 6) % 7; }
+  }
+  return availDays(d).includes(day);
+}
+const readyNow = d => !daysLeft(d) && d.available !== false && inWindow(d);
+const clock = v => { const [hh, mm] = v.split(':').map(Number); return `${hh % 12 || 12}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`; };
+function availLine(d) {
+  if (d.available === false) return `<p class="text-xs font-bold text-red-600 mt-2">${tx('Not available now|এখন available না')}</p>`;
+  const days = availDays(d).length === 7 ? tx('Every day|প্রতিদিন') : availDays(d).map(i => tx(DAYS[i])).join(', ');
+  const time = d.time_from && d.time_to ? `${clock(d.time_from)} – ${clock(d.time_to)}` : tx('Any time|যেকোনো সময়');
+  return `<p class="text-xs mt-2 ${inWindow(d) ? 'text-emerald-600' : 'text-amber-600'}">${inWindow(d) ? '● Available' : '○ ' + tx('Outside available time|এখন সময়ের বাইরে')} • ${days} • ${time}</p>`;
+}
 function daysLeft(d) {
   if (!d.last_donation) return 0;
   const gap = d.gender === 'female' ? 120 : 90;
@@ -500,15 +548,16 @@ function renderDonors() {
   const q = $('f-q').value.toLowerCase().trim(), bg = $('f-blood').value, div = $('f-div').value, dist = $('f-dist').value;
   const groups = bg && $('f-compat').checked ? RECEIVE[bg] : bg ? [bg] : GROUPS;
   const list = donors.filter(d => groups.includes(d.blood) && (!div || d.division === div) && (!dist || d.district === dist)
-      && (!$('f-ready').checked || !daysLeft(d)) && (!q || `${d.name} ${d.area} ${d.district}`.toLowerCase().includes(q)))
-    .sort((a,b) => !!daysLeft(a) - !!daysLeft(b));
+      && (!$('f-ready').checked || readyNow(d)) && (!q || `${d.name} ${d.area} ${d.district}`.toLowerCase().includes(q)))
+    .sort((a,b) => readyNow(b) - readyNow(a));
   $('summary').innerHTML = GROUPS.map(g => `<button class="btn ${bg===g?'red':'soft'}" onclick="$('f-blood').value='${bg===g?'':g}';renderDonors()">${g} (${donors.filter(d=>d.blood===g).length})</button>`).join('');
   $('donors').innerHTML = list.map(d => `<div class="card">
     <div class="flex gap-3">${hasPhoto(d) ? avatar(d) : ''}${drop(d.blood)}
     <div class="min-w-0"><b>${esc(d.name)}${tick(d)}</b> ${postBadge(d)}<p class="text-xs text-slate-500">${esc(d.area)}, ${esc(d.district)}</p>
     <p class="text-xs font-bold ${daysLeft(d)?'text-amber-600':'text-emerald-600'}">${daysLeft(d) ? daysLeft(d)+tx(' days left| দিন বাকি') : tx('Ready to donate|রক্ত দিতে পারবেন')}</p></div></div>
+    ${availLine(d)}
     ${donationBox(d)}
-    <div class="flex gap-2 mt-3"><button class="btn dark flex-1" onclick="reveal(this,'${d.id}')">${tx('Show number|নম্বর দেখুন')}</button>
+    <div class="flex gap-2 mt-3">${d.available === false ? `<span class="btn soft flex-1">${tx('Number hidden|নম্বর লুকানো')}</span>` : `<button class="btn dark flex-1" onclick="reveal(this,'${d.id}')">${tx('Show number|নম্বর দেখুন')}</button>`}
     ${d.is_member ? `<button class="btn soft" onclick="openCard('${d.id}')" aria-label="Member card"><i class="fa-solid fa-id-card"></i></button>` : ''}</div></div>`).join('')
     || `<p class="text-slate-500">${tx('No donors found.|কোনো রক্তদাতা পাওয়া যায়নি।')}</p>`;
 }
@@ -531,7 +580,7 @@ function openCard(id) {
 function render() {
   renderDonors();
   const members = donors.filter(d => d.is_member).length;
-  $('stats').innerHTML = [[donors.length,'Donors|রক্তদাতা'],[members,'Verified members|ভেরিফাইড সদস্য'],[donors.filter(d=>!daysLeft(d)).length,'Ready to donate now|এখন রক্ত দিতে পারবে'],[requests.length,'Active requests|চলমান আবেদন']]
+  $('stats').innerHTML = [[donors.length,'Donors|রক্তদাতা'],[members,'Verified members|ভেরিফাইড সদস্য'],[donors.filter(readyNow).length,'Ready to donate now|এখন রক্ত দিতে পারবে'],[requests.length,'Active requests|চলমান আবেদন']]
     .map(([n,l]) => `<div class="card"><p class="text-2xl font-extrabold text-red-600">${n}</p><p class="text-xs">${tx(l)}</p></div>`).join('');
   const gave = donors.filter(times).length;
   $('given').textContent = tx(`${gave} donors have given blood so far|এই পর্যন্ত ${gave} জন রক্তদাতা রক্ত দিয়েছেন`);
@@ -557,47 +606,86 @@ const okImage = v => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v || '');
 const MAX_PHOTOS = 15;
 const eventInfo = g => esc([g.place, dmy(g.event_date)].filter(Boolean).join(' • '));
 function renderGallery() {
+  for (const k in eventCache) delete eventCache[k];
   $('gallery').innerHTML = photos.filter(g => okImage(g.image)).map(g => `<button type="button" class="rounded-xl bg-slate-50 p-2 text-left" onclick="openEvent('${g.id}')">
-    <img src="${g.image}" alt="${esc(g.title)}" class="rounded-lg w-full" style="aspect-ratio:4/3;object-fit:cover"><b class="block text-sm mt-1">${esc(g.title)}</b>
+    <img src="${g.image}" alt="${esc(g.title)}" loading="lazy" class="rounded-lg w-full" style="aspect-ratio:4/3;object-fit:cover"><b class="block text-sm mt-1">${esc(g.title)}</b>
     <span class="block text-xs text-red-600">${eventInfo(g)}</span><span class="text-xs text-slate-500">${+g.count} ${tx('photos|টি ছবি')}</span></button>`).join('')
     || `<p class="text-sm text-slate-500 col-span-full">${tx('No photos yet.|এখনো কোনো ছবি যোগ করা হয়নি।')}</p>`;
 }
-let opened = [];
+// একবার দেখা ছবি আবার নামানো হয় না
+const eventCache = {}, fullCache = {};
+let opened = [], viewing = 0;
+const loading = () => `<p class="py-8 text-sm text-slate-500">${tx('Loading...|লোড হচ্ছে...')}</p>`;
+const closeBtn = () => `<button class="btn soft mt-3" onclick="closePhoto()">${tx('Close|বন্ধ করুন')}</button>`;
+function closePhoto() { viewing++; hide('photo-modal'); }
 async function openEvent(id) {
   const g = photos.find(x => x.id === id); if (!g) return;
-  opened = (await call('public_event_photos', { p_id: id }) || []).filter(x => okImage(x.image));
+  const turn = ++viewing;
+  if (!eventCache[id]) {
+    $('photo').innerHTML = `<b>${esc(g.title)}</b>${loading()}${closeBtn()}`; show('photo-modal');
+    const list = await call('public_event_photos', { p_id: id });
+    if (turn !== viewing) return;
+    if (!list) return closePhoto();
+    eventCache[id] = list.filter(x => okImage(x.image));
+  }
   showEvent(id);
 }
 function showEvent(id) {
-  const g = photos.find(x => x.id === id);
+  viewing++;
+  const g = photos.find(x => x.id === id); opened = eventCache[id] || [];
   $('photo').innerHTML = `<b>${esc(g.title)}</b><p class="text-xs text-slate-500 mb-3">${eventInfo(g)}</p>
-    <div class="grid grid-cols-2 gap-2">${opened.map((x, i) => `<button type="button" onclick="showBig('${id}',${i})"><img src="${x.image}" alt="" class="rounded-lg w-full" style="aspect-ratio:1;object-fit:cover"></button>`).join('')}</div>
-    <button class="btn soft mt-3" onclick="hide('photo-modal')">${tx('Close|বন্ধ করুন')}</button>`;
+    <div class="grid grid-cols-2 gap-2">${opened.map((x, i) => `<button type="button" onclick="showBig('${id}',${i})"><img src="${x.image}" alt="" loading="lazy" class="rounded-lg w-full" style="aspect-ratio:1;object-fit:cover"></button>`).join('')}</div>
+    ${closeBtn()}`;
   show('photo-modal');
 }
-function showBig(id, i) {
-  const n = opened.length;
-  $('photo').innerHTML = `<img src="${opened[i].image}" alt="" class="rounded-xl w-full"><p class="text-xs text-slate-500 mt-2">${i + 1} / ${n}</p>
+async function showBig(id, i) {
+  const n = opened.length, x = opened[i], turn = ++viewing;
+  const draw = (src, wait) => $('photo').innerHTML = `<img src="${src}" alt="" class="rounded-xl w-full"><p class="text-xs text-slate-500 mt-2">${i + 1} / ${n}${wait ? ' • ' + tx('Loading...|লোড হচ্ছে...') : ''}</p>
     <div class="flex justify-center gap-2 mt-2"><button class="btn soft" onclick="showBig('${id}',${(i + n - 1) % n})" aria-label="Previous">‹</button>
     <button class="btn dark" onclick="showEvent('${id}')">${tx('All photos|সব ছবি')}</button>
     <button class="btn soft" onclick="showBig('${id}',${(i + 1) % n})" aria-label="Next">›</button></div>`;
+  if (fullCache[x.id] || !x.thumb) return draw(fullCache[x.id] || x.image);
+  draw(x.image, true);
+  const full = await call('public_photo', { p_id: x.id });
+  if (okImage(full)) fullCache[x.id] = full;
+  if (turn === viewing) draw(fullCache[x.id] || x.image);
 }
-// গ্যালারির ছবি সর্বোচ্চ ১০০০px এ ছোট করা হয়
-async function readBig(file) {
-  const img = await createImageBitmap(file), k = Math.min(1, 1000 / Math.max(img.width, img.height));
+async function shrink(file, max, quality) {
+  const img = await createImageBitmap(file), k = Math.min(1, max / Math.max(img.width, img.height));
   const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.72);
+  return c.toDataURL('image/jpeg', quality);
+}
+const readBig = file => shrink(file, 1000, 0.72);
+// পুরনো ছবির thumbnail বানানো
+async function makeThumbs(btn) {
+  if (!sb) return toast('Database ছাড়া হবে না', false);
+  btn.disabled = true;
+  let done = 0, failed = 0;
+  const { data: list, error } = await sb.from('gallery_photos').select('id').is('thumb', null);
+  if (error) { btn.disabled = false; return toast(error.message, false); }
+  for (const [i, x] of list.entries()) {
+    toast(`Thumbnail ${i + 1}/${list.length}`);
+    try {
+      const full = await call('public_photo', { p_id: x.id });
+      const thumb = await shrink(await (await fetch(full)).blob(), 360, 0.6);
+      const { error: e } = await sb.from('gallery_photos').update({ thumb }).eq('id', x.id);
+      if (e) throw e;
+      done++;
+    } catch (e) { console.error(e); failed++; }
+  }
+  toast(`${done} টি thumbnail হয়েছে${failed ? `, ${failed} টি হয়নি` : ''}`, !failed);
+  btn.disabled = false; await load();
 }
 const saveLocal = s => { try { localStorage.setItem('ubdg_v4', JSON.stringify(s)); return true; } catch { toast(tx('Storage is full|জায়গা শেষ'), false); return false; } };
 async function uploadPhotos(eventId, files) {
   let done = 0, failed = 0;
   for (const [i, file] of files.entries()) {
     toast(`${tx('Uploading|আপলোড হচ্ছে')} ${i + 1}/${files.length}`);
-    let image;
-    try { image = await readBig(file); } catch { failed++; continue; }
+    let image, thumb;
+    try { image = await readBig(file); thumb = await shrink(file, 360, 0.6); } catch { failed++; continue; }
     if (sb) {
-      const { error } = await sb.from('gallery_photos').insert({ gallery_id: eventId, image });
+      const { error } = await sb.from('gallery_photos').insert({ gallery_id: eventId, image, thumb });
       if (error) { console.error(error); failed++; continue; }
     } else {
       const s = local.read(); eventPhotos(s.g.find(x => x.id === eventId)).push({ id: crypto.randomUUID(), image });
@@ -709,7 +797,7 @@ function drawAdmin() {
   const pending = d.filter(x => x.status === 'pending'), members = d.filter(x => x.status === 'verified');
   const del = (t, id) => role === 'admin' ? `<button class="btn soft" onclick="adminAct('delete','${t}','${id}')">Delete</button>` : '';
   const row = (info, actions) => `<div class="border rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2"><div>${info}</div><div class="flex gap-2">${actions}</div></div>`;
-  const donor = x => row(`${hasPhoto(x) ? avatar(x) : ''}<b>${esc(x.name)}</b> (${esc(x.blood)}) • ${x.status === 'verified' ? '✅ Member' : x.status === 'pending' ? '⏳ Pending' : 'Free'}<br>
+  const donor = x => row(`${hasPhoto(x) ? avatar(x) : ''}<b>${esc(x.name)}</b> (${esc(x.blood)}) ${x.available === false ? '• <b class="text-red-600">Available না</b> ' : ''}• ${x.status === 'verified' ? '✅ Member' : x.status === 'pending' ? '⏳ Pending' : 'Free'}<br>
       <a class="underline" href="tel:${esc(x.phone)}">${esc(x.phone)}</a> • ${esc(x.area)}, ${esc(x.district)}
       ${x.status !== 'none' ? `<br>NID: ${esc(x.nid)} • ${esc(x.method)} ${x.trx ? '• TrxID: ' + esc(x.trx) : ''}` : ''}`,
     (x.status === 'pending' ? `<button class="btn red" onclick="adminAct('verify','donors','${x.id}')">Verify ১০০৳</button>` : '') + (hasPhoto(x) ? `<button class="btn soft" onclick="adminAct('nophoto','donors','${x.id}')">ছবি মুছুন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="givePost('${x.id}')">পদ দিন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="resetPass('${x.id}')">Password reset</button>` : '') + del('donors', x.id));
@@ -746,7 +834,8 @@ function drawAdmin() {
         <input id="g-place" class="inp" maxlength="80" placeholder="জায়গা">
         <input id="g-date" type="date" class="inp">
         <label class="text-xs font-bold">ছবি (একসাথে কয়েকটি, সর্বোচ্চ ${MAX_PHOTOS}) *<input id="g-file" type="file" accept="image/*" multiple class="inp" required></label>
-        <button class="btn red">কার্যক্রম যোগ করুন</button></form>` +
+        <button class="btn red">কার্যক্রম যোগ করুন</button></form>
+      <button class="btn soft" onclick="makeThumbs(this)">পুরনো ছবির thumbnail বানান</button>` +
       (g.map(x => row(`<b>${esc(x.title)}</b> (${+x.count} টি ছবি)<br>${eventInfo(x)}`,
         `<button class="btn dark" onclick="manageEvent('${x.id}')">${manage === x.id ? 'বন্ধ' : 'ছবি'}</button><button class="btn soft" onclick="adminAct('delete','gallery','${x.id}')">Delete</button>`) +
         (manage === x.id ? `<div class="grid grid-cols-3 gap-2">${managed.filter(m => okImage(m.image)).map(m => `<div><img src="${m.image}" alt="" class="rounded-lg w-full" style="aspect-ratio:1;object-fit:cover"><button class="btn soft w-full mt-1" onclick="deletePhoto('${x.id}','${m.id}')">মুছুন</button></div>`).join('')}</div>
@@ -913,6 +1002,17 @@ async function adminAct(kind, table, id) {
   }
   await renderAdmin(); await load();
 }
+
+/* ---------- অ্যাপ ইনস্টল ---------- */
+let installEvent = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+addEventListener('appinstalled', () => hide('install-btn'));
+if (matchMedia('(display-mode: standalone)').matches) hide('install-btn');
+async function installApp() {
+  if (!installEvent) return alert(tx('Open the browser menu (⋮) and tap "Add to Home screen" or "Install app".|ব্রাউজারের মেনু (⋮) চাপুন, তারপর "Add to Home screen" বা "Install app" চাপুন।'));
+  installEvent.prompt(); await installEvent.userChoice; installEvent = null;
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(console.error);
 
 /* ---------- শুরু ---------- */
 (async () => {
