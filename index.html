@@ -30,6 +30,14 @@ body{font-family:'Inter','Hind Siliguri',sans-serif;background:#f8fafc;color:#0f
 .modal{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:1rem}
 .box{background:#fff;border-radius:1.5rem;width:100%;max-width:32rem;max-height:90vh;overflow-y:auto;padding:1.5rem}
 @media print{body *{visibility:hidden}#card-modal,#card-modal *{visibility:visible}.no-print{display:none!important}}
+section[id]{scroll-margin-top:4.5rem}
+#bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:.68rem;font-weight:700;color:#64748b;padding:.4rem 0 calc(.4rem + env(safe-area-inset-bottom))}
+#bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.2rem}
+#bottom-nav i{font-size:1.15rem}
+#bottom-nav a.on{color:#dc2626}
+#bottom-nav .big{width:3.4rem;height:3.4rem;margin-top:-1.8rem;border-radius:50%;background:#dc2626;color:#fff;border:4px solid #fff;display:flex;align-items:center;justify-content:center}
+@media (max-width:1023px){body{padding-bottom:4.5rem}#toast{bottom:5.5rem}}
+@media (min-width:1024px){#bottom-nav{display:none}}
 </style>
 </head>
 <body>
@@ -48,7 +56,9 @@ body{font-family:'Inter','Hind Siliguri',sans-serif;background:#f8fafc;color:#0f
       <a href="#join" data-t="Join|যোগ দিন"></a>
       <a href="#requests" data-t="Requests|রক্তের আবেদন"></a>
       <a href="#my" data-t="My Profile|আমার প্রোফাইল"></a>
-      <a href="#help" data-t="Help|সহায়তা"></a>
+      <a href="#emergency" data-t="Emergency services|জরুরি সেবা"></a>
+    <a href="#tips" data-t="Health tips|স্বাস্থ্য টিপস"></a>
+    <a href="#help" data-t="Help|সহায়তা"></a>
     </nav>
     <div class="flex gap-2 shrink-0">
       <button class="btn soft" onclick="toggleLang()" data-t="বাংলা|English"></button>
@@ -61,6 +71,8 @@ body{font-family:'Inter','Hind Siliguri',sans-serif;background:#f8fafc;color:#0f
     <a class="p-2" href="#join" data-t="Join|যোগ দিন"></a>
     <a class="p-2" href="#requests" data-t="Requests|রক্তের আবেদন"></a>
     <a class="p-2" href="#my" data-t="My Profile|আমার প্রোফাইল"></a>
+    <a class="p-2" href="#emergency" data-t="Emergency services|জরুরি সেবা"></a>
+    <a class="p-2" href="#tips" data-t="Health tips|স্বাস্থ্য টিপস"></a>
     <a class="p-2" href="#help" data-t="Help|সহায়তা"></a>
   </div>
 </header>
@@ -75,6 +87,15 @@ body{font-family:'Inter','Hind Siliguri',sans-serif;background:#f8fafc;color:#0f
   </div>
   <div id="stats" class="max-w-3xl mx-auto mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
 </section>
+
+<div class="max-w-3xl mx-auto px-4 mt-8">
+  <div class="rounded-2xl p-4 text-center" style="background:#fff7ed;border:2px dashed #fb923c;color:#9a3412">
+    <p class="font-extrabold"><i class="fa-solid fa-triangle-exclamation"></i> <span data-t="Warning|সতর্কতা"></span></p>
+    <p class="text-sm font-bold mt-1" data-t="Blood is not for sale. Never pay anyone for blood.|রক্ত বিক্রি হয় না। রক্তের জন্য কাউকে টাকা দেবেন না।"></p>
+    <p class="text-xs mt-1" data-t="If anyone asks for money, tell our group hotline:|কেউ টাকা চাইলে গ্রুপ হটলাইনে জানান:"></p>
+    <a class="text-sm font-extrabold underline" href="tel:01771416465">01771-416465</a>
+  </div>
+</div>
 
 <section id="find" class="max-w-6xl mx-auto px-4 py-12">
   <h2 class="text-2xl font-extrabold mb-4" data-t="Find a Blood Donor|রক্তদাতা খুঁজুন"></h2>
@@ -190,8 +211,20 @@ body{font-family:'Inter','Hind Siliguri',sans-serif;background:#f8fafc;color:#0f
   </div>
 </section>
 
+<section id="emergency" class="max-w-3xl mx-auto px-4 py-12">
+  <h2 class="text-2xl font-extrabold mb-4" data-t="Emergency Services|জরুরি সেবা"></h2>
+  <input id="sv-find" class="inp mb-3" type="search" data-ph="Search by name or area|নাম বা এলাকা দিয়ে খুঁজুন" oninput="renderServices()">
+  <div id="sv-chips" class="flex flex-wrap gap-2 mb-3"></div>
+  <div id="sv-list" class="grid gap-3"></div>
+</section>
+
+<section id="tips" class="max-w-3xl mx-auto px-4 py-12">
+  <h2 class="text-2xl font-extrabold mb-4" data-t="Health Tips|স্বাস্থ্য টিপস"></h2>
+  <div id="tips-list" class="grid gap-3"></div>
+  <p class="text-xs text-slate-500 mt-3" data-t="General advice only. If you are ill or take medicine, ask a doctor before donating.|এগুলো সাধারণ পরামর্শ। অসুস্থ থাকলে বা ওষুধ খেলে রক্ত দেয়ার আগে ডাক্তারের পরামর্শ নিন।"></p>
+</section>
+
 <section id="help" class="max-w-6xl mx-auto px-4 py-12 grid lg:grid-cols-2 gap-6">
-  <div class="card"><h3 class="font-extrabold mb-3" data-t="Emergency Contacts|জরুরি যোগাযোগ"></h3><div id="contacts" class="grid gap-2"></div></div>
   <div class="card overflow-x-auto"><h3 class="font-extrabold mb-3" data-t="Blood Compatibility|কে কাকে রক্ত দিতে পারে"></h3><table class="w-full text-xs"><tbody id="compat"></tbody></table></div>
   <div class="card overflow-x-auto"><h3 class="font-extrabold mb-1" data-t="How blood grouping works|রক্তের গ্রুপ কীভাবে পরীক্ষা হয়"></h3>
     <p class="text-xs text-slate-500 mb-3" data-t="Clumps mean a reaction. Testing must be done by trained people.|দানা বাঁধা মানে বিক্রিয়া হয়েছে। পরীক্ষা প্রশিক্ষিত ব্যক্তি দিয়ে করাতে হবে।"></p>
@@ -211,6 +244,14 @@ body{font-family:'Inter','Hind Siliguri',sans-serif;background:#f8fafc;color:#0f
   <p class="mt-3"><a href="https://www.facebook.com/share/1Fih6K83wC/" target="_blank" rel="noopener"><i class="fa-brands fa-facebook text-xl"></i></a></p>
   <div class="flex flex-wrap justify-center gap-2 mt-3"><button id="install-btn" class="btn red" onclick="installApp()" data-t="Install app|অ্যাপ ইনস্টল করুন"></button><button class="btn soft" onclick="openAdmin()">Admin / Moderator</button></div>
 </footer>
+
+<nav id="bottom-nav" aria-label="Main">
+  <a href="#home"><i class="fa-solid fa-house"></i><span data-t="Home|হোম"></span></a>
+  <a href="#emergency"><i class="fa-solid fa-phone-volume"></i><span data-t="Emergency|জরুরি"></span></a>
+  <a href="#find"><span class="big"><i class="fa-solid fa-magnifying-glass"></i></span><span data-t="Search|খুঁজুন"></span></a>
+  <a href="#tips"><i class="fa-regular fa-heart"></i><span data-t="Tips|টিপস"></span></a>
+  <a href="#my"><i class="fa-regular fa-user"></i><span data-t="Login|লগইন"></span></a>
+</nav>
 
 <div id="req-modal" class="modal hidden">
   <form class="box grid gap-3" onsubmit="addRequest(event)">
@@ -593,7 +634,7 @@ function render() {
   }).join('') || `<p class="text-slate-500">${tx('No active requests.|এখন কোনো আবেদন নেই।')}</p>`;
   $('leaders').innerHTML = donors.filter(d => d.donations > 0).sort((a,b) => b.donations - a.donations).slice(0,5)
     .map((d,i) => `<div class="card text-sm"><b>#${i+1} ${esc(d.name)}${tick(d)}</b><p>${+d.donations} ${tx('donations|বার')}</p></div>`).join('');
-  $('contacts').innerHTML = CONTACTS.map(c => `<a class="btn soft !justify-between" href="tel:${c.phone}"><span>${c.name}</span><b>${c.phone}</b></a>`).join('');
+  renderServices(); renderTips();
   $('compat').innerHTML = `<tr><th class="text-left">${tx('Patient|রোগী')}</th><th class="text-left">${tx('Can receive from|যাদের রক্ত নিতে পারবে')}</th></tr>` + GROUPS.map(g => `<tr class="border-t"><td class="py-1 font-bold text-red-600">${g}</td><td>${RECEIVE[g].join(', ')}</td></tr>`).join('');
   renderGallery();
   const clump = 'background:radial-gradient(circle,#b91c1c 38%,transparent 42%) 0 0/9px 9px,#fee2e2';
@@ -750,7 +791,75 @@ async function load() {
   donors = await call('public_donors') || [];
   requests = await call('public_requests') || [];
   photos = await call('public_gallery') || [];
+  await loadServices();
   render();
+}
+
+/* ---------- জরুরি সেবা ও টিপস ---------- */
+const KINDS = { hospital:'Hospital|হাসপাতাল', ambulance:'Ambulance|অ্যাম্বুলেন্স', bloodbank:'Blood bank|ব্লাড ব্যাংক', help:'Emergency help|জরুরি সহায়তা' };
+let services = [], svKind = '', svEdit = null;
+// update7.sql Run না করা থাকলে শুধু স্থায়ী নম্বর দেখাবে
+async function loadServices() {
+  if (!sb) { services = local.read().s || []; return; }
+  const { data: list, error } = await sb.rpc('public_services');
+  if (error) console.error(error);
+  services = list || [];
+}
+function renderServices() {
+  const q = $('sv-find').value.trim().toLowerCase();
+  $('sv-chips').innerHTML = [['', 'All|সব'], ...Object.entries(KINDS)].map(([k, l]) => `<button type="button" class="btn ${svKind === k ? 'red' : 'soft'}" onclick="svKind='${k}';renderServices()">${tx(l)}</button>`).join('');
+  const fixed = CONTACTS.map(c => ({ kind: 'help', name: c.name, phone: c.phone, area: '' }));
+  const list = [...fixed, ...services].filter(x => (!svKind || x.kind === svKind) && `${x.name} ${x.area || ''}`.toLowerCase().includes(q));
+  $('sv-list').innerHTML = list.map(x => `<div class="card flex flex-wrap items-center justify-between gap-2"><div>
+      <p class="text-xs font-bold text-red-600">${tx(KINDS[x.kind] || KINDS.help)}</p><b>${esc(x.name)}</b>${x.area ? `<p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot"></i> ${esc(x.area)}</p>` : ''}</div>
+      <a class="btn red" href="tel:${esc(x.phone.replace(/[ -]/g, ''))}"><i class="fa-solid fa-phone"></i> ${esc(x.phone)}</a></div>`).join('')
+    || `<p class="text-slate-500 text-sm">${tx('No numbers added yet.|এখনো কোনো নম্বর যোগ করা হয়নি।')}</p>`;
+}
+const TIPS = [
+  ['Who can donate|কারা রক্ত দিতে পারবে', ['Age 18 to 60|বয়স ১৮ থেকে ৬০', 'Weight 50 kg or more|ওজন ৫০ কেজি বা বেশি', 'Healthy on the day|সেদিন শরীর সুস্থ থাকতে হবে', 'Gap after last donation: men 90 days, women 120 days|আগের বার দেয়ার পর বিরতি: পুরুষ ৯০ দিন, নারী ১২০ দিন']],
+  ['Before donating|রক্ত দেয়ার আগে', ['Drink plenty of water|প্রচুর পানি পান করুন', 'Eat a normal meal; do not come hungry|স্বাভাবিক খাবার খান, খালি পেটে আসবেন না', 'Sleep well the night before|আগের রাতে ভালো করে ঘুমান', 'Tell the doctor about any illness or medicine|অসুখ বা ওষুধ থাকলে ডাক্তারকে জানান']],
+  ['After donating|রক্ত দেয়ার পর', ['Rest a while, then eat and drink something|কিছুক্ষণ বিশ্রাম নিন, কিছু খান ও পান করুন', 'Drink extra fluids that day|সেদিন বেশি করে পানি ও তরল খান', 'Avoid heavy lifting and hard exercise that day|সেদিন ভারী জিনিস তোলা ও কঠিন ব্যায়াম করবেন না', 'If you feel dizzy, lie down and raise your legs|মাথা ঘুরলে শুয়ে পড়ুন, পা উঁচু করে রাখুন', 'If bleeding starts again, press the spot and raise the arm|আবার রক্ত বের হলে জায়গাটা চেপে ধরে হাত উঁচু করুন', 'Still unwell? See a doctor|তারপরও খারাপ লাগলে ডাক্তার দেখান']]
+];
+function renderTips() {
+  const open = [...$('tips-list').children].map(x => x.open);
+  $('tips-list').innerHTML = TIPS.map(([title, list], i) => `<details class="card" ${open[i] ? 'open' : ''}><summary class="font-extrabold cursor-pointer">${tx(title)}</summary><ul class="mt-3 text-sm grid gap-2" style="list-style:disc;padding-left:1.2rem">${list.map(x => `<li>${tx(x)}</li>`).join('')}</ul></details>`).join('');
+}
+async function saveService(e) {
+  e.preventDefault();
+  const v = id => $('sv-' + id).value.trim();
+  const row = { kind: v('kind'), name: v('name'), area: v('area'), phone: v('phone').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)) };
+  if (!row.name || !/^\+?[0-9 -]{3,20}$/.test(row.phone)) return toast(tx('Check the name and phone number|নাম ও ফোন নম্বর ঠিক করে দিন'), false);
+  if (sb) {
+    const { data: saved, error } = svEdit ? await sb.from('services').update(row).eq('id', svEdit).select('id') : await sb.from('services').insert(row).select('id');
+    if (error || !saved.length) return toast('Save হয়নি। update7.sql Run করা আছে কিনা দেখুন', false);
+  } else {
+    const s = local.read(); s.s ||= [];
+    if (svEdit) Object.assign(s.s.find(x => x.id === svEdit), row); else s.s.push({ ...row, id: crypto.randomUUID() });
+    localStorage.setItem('ubdg_v4', JSON.stringify(s));
+  }
+  svEdit = null; toast(tx(MSG.ok)); await loadServices(); renderServices(); drawAdmin();
+}
+async function deleteService(id) {
+  if (!confirm('এই নম্বরটি মুছবেন?')) return;
+  if (sb) {
+    const { data: gone, error } = await sb.from('services').delete().eq('id', id).select('id');
+    if (error || !gone.length) return toast('Delete হয়নি', false);
+  } else { const s = local.read(); s.s = s.s.filter(x => x.id !== id); localStorage.setItem('ubdg_v4', JSON.stringify(s)); }
+  if (svEdit === id) svEdit = null;
+  await loadServices(); renderServices(); drawAdmin();
+}
+function serviceAdmin() {
+  const cur = services.find(x => x.id === svEdit) || {};
+  return `<form class="grid gap-2" onsubmit="saveService(event)">
+      <b class="text-sm">${cur.id ? 'নম্বর edit করুন' : 'নতুন নম্বর যোগ করুন'}</b>
+      <select id="sv-kind" class="inp">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${cur.kind === k ? 'selected' : ''}>${l.split('|')[1]}</option>`).join('')}</select>
+      <input id="sv-name" class="inp" required maxlength="100" placeholder="নাম *" value="${esc(cur.name || '')}">
+      <input id="sv-area" class="inp" maxlength="100" placeholder="এলাকা" value="${esc(cur.area || '')}">
+      <input id="sv-phone" type="tel" class="inp" required maxlength="20" placeholder="ফোন *" value="${esc(cur.phone || '')}">
+      <button class="btn red">${cur.id ? 'Save করুন' : 'যোগ করুন'}</button>
+      ${cur.id ? '<button type="button" class="btn soft" onclick="svEdit=null;drawAdmin()">বাতিল</button>' : ''}</form>` +
+    services.map(x => `<div class="border rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2"><div><b>${esc(x.name)}</b> • ${KINDS[x.kind]?.split('|')[1] || ''}<br>${esc(x.area || '')} ${esc(x.phone)}</div>
+      <div class="flex gap-2"><button class="btn dark" onclick="svEdit='${x.id}';drawAdmin();$('sv-name').scrollIntoView({block:'center'})">Edit</button><button class="btn soft" onclick="deleteService('${x.id}')">Delete</button></div></div>`).join('');
 }
 
 /* ---------- অ্যাডমিন ---------- */
@@ -851,12 +960,13 @@ function drawAdmin() {
         (s.leave_reason ? row(`<b>পদ ছাড়ার আবেদন:</b> ${esc(s.leave_reason)}`, `<button class="btn red" onclick="decideLeave('${s.user_id}', true)">মঞ্জুর</button><button class="btn soft" onclick="decideLeave('${s.user_id}', false)">বাতিল</button>`) : '')).join('') || none),
     requests: () => r.map(x => row(`<b>${esc(x.blood)}</b> • ${esc(x.hospital)}<br><a class="underline" href="tel:${esc(x.phone)}">${esc(x.phone)}</a> • ${x.open ? 'open' : 'closed'}`,
       (x.open ? `<button class="btn red" onclick="foundRequest('${x.id}')">পাওয়া গেছে</button>` : '') + del('requests', x.id))).join('') || none,
+    services: serviceAdmin,
     feedback: () => f.map(x => row(esc(x.body), del('feedback', x.id))).join('') || none,
     blacklist: () => `<div class="flex gap-2"><input id="bl" class="inp" placeholder="Phone / NID / TrxID"><button class="btn dark" onclick="adminAct('block')">Block</button></div>` +
       (b.map((x, i) => row(esc(x.value), role === 'admin' ? `<button class="btn soft" onclick="adminAct('unblock','blacklist','${i}')">Remove</button>` : '')).join('') || none)
   };
   window.donorRows = () => d.filter(x => `${x.name} ${x.phone} ${x.blood} ${x.area}`.toLowerCase().includes(find.toLowerCase())).map(donor).join('') || none;
-  let tabs = [['home','Overview'], ['pending',`Verify (${pending.length})`], ['donors','Donors'], ['add','+ Add Donor'], ['requests','Requests'], ['gallery','Gallery'], ['feedback','Feedback'], ['blacklist','Blacklist']];
+  let tabs = [['home','Overview'], ['pending',`Verify (${pending.length})`], ['donors','Donors'], ['add','+ Add Donor'], ['requests','Requests'], ['gallery','Gallery'], ['services','জরুরি সেবা'], ['feedback','Feedback'], ['blacklist','Blacklist']];
   if (role === 'admin') { const n = staff.filter(s => s.leave_reason).length; tabs.push(['staff', 'Moderator / Officer' + (n ? ` (${n})` : '')]); }
   if (role === 'officer') tabs = [['add','+ Add Donor'], ['requests','Requests']];
   if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
@@ -1014,13 +1124,21 @@ async function installApp() {
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(console.error);
 
+// নিচের মেনুতে কোন অংশ দেখছেন সেটা লাল হবে
+function markNav() {
+  let on = '#home';
+  document.querySelectorAll('#bottom-nav a').forEach(a => { const el = document.querySelector(a.hash); if (el && el.getBoundingClientRect().top < innerHeight / 2 && el.getBoundingClientRect().bottom > 80) on = a.hash; });
+  document.querySelectorAll('#bottom-nav a').forEach(a => a.classList.toggle('on', a.hash === on));
+}
+addEventListener('scroll', markNav, { passive: true });
+
 /* ---------- শুরু ---------- */
 (async () => {
   if (!sb) show('setup-banner');
   $('member-fields').innerHTML = payFields('j');
   $('upgrade-fields').innerHTML = payFields('u');
   $('j-last').max = today();
-  applyLang(); fillSelects(); await load();
+  applyLang(); fillSelects(); await load(); markNav();
   const m = new URLSearchParams(location.search).get('member');
   if (m) donors.some(d => d.id === m && d.is_member) ? openCard(m) : toast(tx('Not a verified member|এটি ভেরিফাইড সদস্য নয়'), false);
 })();
