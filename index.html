@@ -80,22 +80,13 @@ section[id]{scroll-margin-top:4.5rem}
 <section id="home" class="bg-gradient-to-b from-red-50 to-slate-50 py-12 px-4 text-center">
   <h1 class="text-4xl font-extrabold" data-t="Give Blood, Save a Life|রক্ত দিন, জীবন বাঁচান"></h1>
   <p class="mt-2 text-xl font-bold text-slate-700">“এক ফোঁটা রক্ত, একটি নতুন জীবন”</p>
-  <p class="mt-3 text-slate-600" data-t="Voluntary blood donors from Anowara and Karnaphuli, Chattogram. Est. 2020|আনোয়ারা ও কর্ণফুলী, চট্টগ্রামের স্বেচ্ছায় রক্তদাতাদের সংগঠন। স্থাপিত: ২০২০"></p>
+  <p class="mt-3 text-slate-600" data-t="Voluntary blood donors from Anowara and Karnaphuli, Chattogram. Est. 2020|আনোয়ারা ও কর্ণফুলী, চট্টগ্রামের স্বেচ্ছায় রক্তদাতাদের সংগঠন। স্থাপিত: 2020"></p>
   <div class="mt-6 flex justify-center gap-3 flex-wrap">
     <a href="#find" class="btn red" data-t="Find a Donor|রক্তদাতা খুঁজুন"></a>
     <a href="#join" class="btn dark" data-t="Join Free|ফ্রি যোগ দিন"></a>
   </div>
   <div id="stats" class="max-w-3xl mx-auto mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
 </section>
-
-<div class="max-w-3xl mx-auto px-4 mt-8">
-  <div class="rounded-2xl p-4 text-center" style="background:#fff7ed;border:2px dashed #fb923c;color:#9a3412">
-    <p class="font-extrabold"><i class="fa-solid fa-triangle-exclamation"></i> <span data-t="Warning|সতর্কতা"></span></p>
-    <p class="text-sm font-bold mt-1" data-t="Blood is not for sale. Never pay anyone for blood.|রক্ত বিক্রি হয় না। রক্তের জন্য কাউকে টাকা দেবেন না।"></p>
-    <p class="text-xs mt-1" data-t="If anyone asks for money, tell our group hotline:|কেউ টাকা চাইলে গ্রুপ হটলাইনে জানান:"></p>
-    <a class="text-sm font-extrabold underline" href="tel:01771416465">01771-416465</a>
-  </div>
-</div>
 
 <section id="find" class="max-w-6xl mx-auto px-4 py-12">
   <h2 class="text-2xl font-extrabold mb-4" data-t="Find a Blood Donor|রক্তদাতা খুঁজুন"></h2>
@@ -129,7 +120,7 @@ section[id]{scroll-margin-top:4.5rem}
     <div class="grid sm:grid-cols-2 gap-3 text-sm">
       <label class="card cursor-pointer"><input type="radio" name="type" value="donor" required onclick="pickType(this)"> <b data-t="Blood Donor (Free)|রক্তদাতা (ফ্রি)"></b>
         <p class="text-xs text-slate-500 mt-1" data-t="Only donate blood. No fee, no verified tick.|শুধু রক্ত দেবেন। কোনো ফি নেই, ভেরিফাইড টিক থাকবে না।"></p></label>
-      <label class="card cursor-pointer"><input type="radio" name="type" value="member" onclick="pickType(this)"> <b data-t="Verified Member (100৳)|ভেরিফাইড সদস্য (১০০৳)"></b>
+      <label class="card cursor-pointer"><input type="radio" name="type" value="member" onclick="pickType(this)"> <b data-t="Verified Member|ভেরিফাইড সদস্য"></b>
         <p class="text-xs text-slate-500 mt-1" data-t="Join group work, help manage blood, get a verified tick.|গ্রুপের সব কার্যক্রমে থাকবেন, রক্ত ম্যানেজ করবেন, ভেরিফাইড টিক পাবেন।"></p></label>
     </div>
     <div id="join-fields" class="hidden grid gap-3">
@@ -138,14 +129,16 @@ section[id]{scroll-margin-top:4.5rem}
       <select id="j-blood" class="inp bg" required></select>
       <input id="j-phone" type="tel" class="inp" required data-ph="Phone 01XXXXXXXXX *|মোবাইল 01XXXXXXXXX *">
       <select id="j-gender" class="inp" required><option value="">Gender / লিঙ্গ *</option><option value="male">Male / পুরুষ</option><option value="female">Female / মহিলা</option></select>
-      <input id="j-age" type="number" min="18" max="60" class="inp" required data-ph="Age (18–60) *|বয়স (১৮–৬০) *">
-      <input id="j-weight" type="number" min="50" max="200" class="inp" required data-ph="Weight kg (50+) *|ওজন কেজি (৫০+) *">
+      <label class="text-xs font-bold"><span data-t="Date of birth (age 18-60) *|জন্ম তারিখ (বয়স 18-60) *"></span><input id="j-born" type="date" class="inp" required></label>
+      <input id="j-weight" type="number" min="50" max="200" class="inp" required data-ph="Weight kg (50+) *|ওজন কেজি (50+) *">
       <select id="j-div" class="inp div" required onchange="fillDistricts('j')"></select>
-      <select id="j-dist" class="inp" required onchange="fillAreas()"></select>
-      <input id="j-area" class="inp" required list="areas" data-ph="Upazila / area *|উপজেলা / এলাকা *"><datalist id="areas"></datalist>
+      <select id="j-dist" class="inp" required onchange="fillUpazilas('j')"></select>
+      <select id="j-upz" class="inp" required></select>
+      <input id="j-area" class="inp" required maxlength="80" data-ph="Area / village *|এলাকা / গ্রাম *">
       <input id="j-count" type="number" min="0" max="100" class="inp" data-ph="Past donations|আগে কতবার দিয়েছেন">
       <label class="text-xs font-bold"><span data-t="Last donation date|শেষ রক্তদানের তারিখ"></span><input id="j-last" type="date" class="inp"></label>
-      <label class="text-xs font-bold"><span data-t="Password (6+ characters) *|পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *"></span><input id="j-code" type="password" minlength="6" class="inp" required></label>
+      <label class="text-xs font-bold"><span data-t="Password *|পাসওয়ার্ড *"></span><input id="j-code" type="password" minlength="8" class="inp" required oninput="passCheck(this)">
+        <span id="j-code-rules" class="grid mt-1"></span><span class="block text-slate-500" data-t="Example style: Rokto@2026 (make your own)|উদাহরণ: Rokto@2026 (নিজের মতো বানান)"></span></label>
     </div>
     <label class="text-xs font-bold"><span data-t="Profile photo (optional, visible to everyone)|প্রোফাইল ছবি (ঐচ্ছিক, সবাই দেখতে পাবে)"></span><input id="j-photo" type="file" accept="image/*" class="inp"></label>
     <p class="text-xs text-slate-500" data-t="Remember this password. You need it to log in.|পাসওয়ার্ডটি মনে রাখুন। লগইন করতে লাগবে।"></p>
@@ -188,11 +181,12 @@ section[id]{scroll-margin-top:4.5rem}
         <label><span data-t="Phone|মোবাইল"></span><input id="e-phone" type="tel" class="inp" required></label>
         <label><span data-t="Blood group|রক্তের গ্রুপ"></span><select id="e-blood" class="inp bg" required></select></label>
         <label><span data-t="Gender|লিঙ্গ"></span><select id="e-gender" class="inp" required><option value="male">Male / পুরুষ</option><option value="female">Female / মহিলা</option></select></label>
-        <label><span data-t="Age|বয়স"></span><input id="e-age" type="number" min="18" max="60" class="inp" required></label>
+        <label><span data-t="Date of birth|জন্ম তারিখ"></span><input id="e-born" type="date" class="inp" required></label>
         <label><span data-t="Weight (kg)|ওজন (কেজি)"></span><input id="e-weight" type="number" min="50" max="200" class="inp" required></label>
         <label><span data-t="Division|বিভাগ"></span><select id="e-div" class="inp div" required onchange="fillDistricts('e')"></select></label>
-        <label><span data-t="District|জেলা"></span><select id="e-dist" class="inp" required></select></label>
-        <label><span data-t="Upazila / area|উপজেলা / এলাকা"></span><input id="e-area" class="inp" required maxlength="80"></label>
+        <label><span data-t="District|জেলা"></span><select id="e-dist" class="inp" required onchange="fillUpazilas('e')"></select></label>
+        <label><span data-t="Upazila|উপজেলা"></span><select id="e-upz" class="inp" required></select></label>
+        <label><span data-t="Area / village|এলাকা / গ্রাম"></span><input id="e-area" class="inp" required maxlength="80"></label>
         <label><span data-t="Total donations|মোট রক্তদান"></span><input id="e-count" type="number" min="0" max="100" class="inp"></label>
         <label><span data-t="Last donation date|শেষ রক্তদানের তারিখ"></span><input id="e-last" type="date" class="inp"></label>
       </div>
@@ -202,10 +196,14 @@ section[id]{scroll-margin-top:4.5rem}
       <button class="btn red" onclick="donatedToday()" data-t="I donated today|আজ রক্ত দিলাম"></button>
       <button class="btn soft" onclick="deleteMe()" data-t="Delete my profile|প্রোফাইল ডিলিট"></button>
     </div>
-    <details class="text-sm"><summary class="font-bold cursor-pointer" data-t="Become a verified member (100৳)|ভেরিফাইড সদস্য হোন (১০০৳)"></summary>
-      <div id="upgrade-fields" class="grid gap-3 mt-3"></div>
-      <button class="btn red mt-3" onclick="upgradeMe()" data-t="Apply|আবেদন করুন"></button>
-    </details>
+    <div id="up-box" class="grid gap-3">
+      <p id="up-wait" class="hidden text-sm font-bold text-amber-600" data-t="Your application is waiting for admin|আপনার আবেদন অপেক্ষায় আছে, Admin যাচাই করবেন"></p>
+      <button id="up-btn" type="button" class="btn dark" onclick="$('up-form').classList.toggle('hidden')"><i class="fa-solid fa-circle-check"></i> <span data-t="Get verified|Verified হোন"></span></button>
+      <div id="up-form" class="hidden grid gap-3 bg-red-50 rounded-2xl p-4">
+        <div id="upgrade-fields" class="grid gap-3"></div>
+        <button type="button" class="btn red" onclick="upgradeMe()" data-t="Apply|আবেদন করুন"></button>
+      </div>
+    </div>
       <button class="btn soft" onclick="logoutMe()" data-t="Logout|লগআউট"></button>
     </div>
   </div>
@@ -223,6 +221,15 @@ section[id]{scroll-margin-top:4.5rem}
   <div id="tips-list" class="grid gap-3"></div>
   <p class="text-xs text-slate-500 mt-3" data-t="General advice only. If you are ill or take medicine, ask a doctor before donating.|এগুলো সাধারণ পরামর্শ। অসুস্থ থাকলে বা ওষুধ খেলে রক্ত দেয়ার আগে ডাক্তারের পরামর্শ নিন।"></p>
 </section>
+
+<div class="max-w-3xl mx-auto px-4">
+  <div class="rounded-2xl p-4 text-center" style="background:#fff7ed;border:2px dashed #fb923c;color:#9a3412">
+    <p class="font-extrabold"><i class="fa-solid fa-triangle-exclamation"></i> <span data-t="Warning|সতর্কতা"></span></p>
+    <p class="text-sm font-bold mt-1" data-t="Blood is not for sale. Never pay anyone for blood.|রক্ত বিক্রি হয় না। রক্তের জন্য কাউকে টাকা দেবেন না।"></p>
+    <p class="text-xs mt-1" data-t="If anyone asks for money, tell our group hotline:|কেউ টাকা চাইলে গ্রুপ হটলাইনে জানান:"></p>
+    <a class="text-sm font-extrabold underline" href="tel:01771416465">01771-416465</a>
+  </div>
+</div>
 
 <section id="help" class="max-w-6xl mx-auto px-4 py-12 grid lg:grid-cols-2 gap-6">
   <div class="card overflow-x-auto"><h3 class="font-extrabold mb-3" data-t="Blood Compatibility|কে কাকে রক্ত দিতে পারে"></h3><table class="w-full text-xs"><tbody id="compat"></tbody></table></div>
@@ -266,7 +273,7 @@ section[id]{scroll-margin-top:4.5rem}
     <input id="r-phone" type="tel" class="inp" required data-ph="Contact phone *|যোগাযোগের নম্বর *">
     <select id="r-urgency" class="inp"><option>Critical</option><option>Urgent</option><option>Scheduled</option></select>
     <input id="r-note" class="inp" maxlength="200" data-ph="Patient note (optional)|রোগীর তথ্য (ঐচ্ছিক)">
-    <input id="r-code" type="password" minlength="6" class="inp" required data-ph="Password to close this request (6+)|আবেদন বন্ধ করার পাসওয়ার্ড (৬+)">
+    <input id="r-code" type="password" minlength="6" class="inp" required data-ph="Password to close this request (6+)|আবেদন বন্ধ করার পাসওয়ার্ড (6+)">
     <button class="btn red" data-t="Submit|জমা দিন"></button>
   </form>
 </div>
@@ -309,7 +316,7 @@ const LOC = {
  Rangpur:'Rangpur,Dinajpur,Kurigram,Gaibandha,Nilphamari,Panchagarh,Lalmonirhat,Thakurgaon',
  Mymensingh:'Mymensingh,Jamalpur,Netrokona,Sherpur'
 };
-const CTG = 'Anowara,Banshkhali,Boalkhali,Chandanaish,Chattogram City,Fatikchhari,Hathazari,Karnaphuli,Lohagara,Mirsharai,Patiya,Rangunia,Raozan,Sandwip,Satkania,Sitakunda'.split(',');
+const UPZ = {"Cumilla":"Adarsha Sadar|কুমিল্লা আদর্শ সদর;Barura|বরুড়া;Brahmanpara|ব্রাহ্মণপাড়া;Burichang|বুড়িচং;Chandina|চান্দিনা;Chauddagram|চৌদ্দগ্রাম;Daudkandi|দাউদকান্দি;Debidwar|দেবিদ্বার;Homna|হোমনা;Laksam|লাকসাম;Lalmai|লালমাই;Manoharganj|মনোহরগঞ্জ;Meghna|মেঘনা;Muradnagar|মুরাদনগর;Nangalkot|নাঙ্গলকোট;Sadar Dakkhin|সদর দক্ষিণ;Titas|তিতাস;Other|অন্যান্য / সিটি এলাকা","Feni":"Chhagalnaiya|ছাগলনাইয়া;Daganbhuiyan|দাগনভূঞা;Feni Sadar|ফেনী সদর;Fulgazi|ফুলগাজী;Parashuram|পরশুরাম;Sonagazi|সোনাগাজী;Other|অন্যান্য / সিটি এলাকা","Brahmanbaria":"Akhaura|আখাউড়া;Ashuganj|আশুগঞ্জ;Banchharampur|বাঞ্ছারামপুর;Bijoynagar|বিজয়নগর;Brahmanbaria Sadar|ব্রাহ্মণবাড়িয়া সদর;Kasba|কসবা;Nabinagar|নবীনগর;Nasirnagar|নাসিরনগর;Sarail|সরাইল;Other|অন্যান্য / সিটি এলাকা","Rangamati":"Baghaichhari|বাঘাইছড়ি;Barkal|বরকল;Belaichhari|বিলাইছড়ি;Jurachhari|জুরাছড়ি;Kaptai|কাপ্তাই;Kawkhali|কাউখালী;Langadu|লংগদু;Naniarchar|নানিয়ারচর;Rajasthali|রাজস্থলী;Rangamati Sadar|রাঙ্গামাটি সদর;Other|অন্যান্য / সিটি এলাকা","Noakhali":"Begumganj|বেগমগঞ্জ;Chatkhil|চাটখিল;Companiganj|কোম্পানীগঞ্জ;Hatiya|হাতিয়া;Kabirhat|কবিরহাট;Noakhali Sadar|নোয়াখালী সদর;Senbag|সেনবাগ;Sonaimuri|সোনাইমুড়ী;Subarnachar|সুবর্ণচর;Other|অন্যান্য / সিটি এলাকা","Chandpur":"Chandpur Sadar|চাঁদপুর সদর;Faridganj|ফরিদগঞ্জ;Haimchar|হাইমচর;Hajiganj|হাজীগঞ্জ;Kachua|কচুয়া;Matlab Dakkhin|মতলব দক্ষিণ;Matlab Uttar|মতলব উত্তর;Shahrasti|শাহরাস্তি;Other|অন্যান্য / সিটি এলাকা","Lakshmipur":"Kamalnagar|কমলনগর;Lakshmipur Sadar|লক্ষ্মীপুর সদর;Raipur|রায়পুর;Ramganj|রামগঞ্জ;Ramgati|রামগতি;Other|অন্যান্য / সিটি এলাকা","Chattogram":"Chattogram City|চট্টগ্রাম সিটি;Anowara|আনোয়ারা;Banshkhali|বাঁশখালী;Boalkhali|বোয়ালখালী;Chandanaish|চন্দনাইশ;Fatikchhari|ফটিকছড়ি;Hathazari|হাটহাজারী;Karnaphuli|কর্ণফুলী;Lohagara|লোহাগাড়া;Mirsarai|মীরসরাই;Patiya|পটিয়া;Rangunia|রাঙ্গুনিয়া;Raozan|রাউজান;Sandwip|সন্দ্বীপ;Satkania|সাতকানিয়া;Sitakunda|সীতাকুন্ড;Other|অন্যান্য / সিটি এলাকা","Coxs Bazar":"Chakaria|চকরিয়া;Coxs Bazar Sadar|কক্সবাজার সদর;Eidgaon|ঈদগাঁও;Kutubdia|কুতুবদিয়া;Maheshkhali|মহেশখালী;Pekua|পেকুয়া;Ramu|রামু;Teknaf|টেকনাফ;Ukhia|উখিয়া;Other|অন্যান্য / সিটি এলাকা","Khagrachhari":"Dighinala|দিঘীনালা;Guimara|গুইমারা;Khagrachhari Sadar|খাগড়াছড়ি সদর;Lakkhichhari|লক্ষীছড়ি;Mahalchhari|মহালছড়ি;Manikchhari|মানিকছড়ি;Matiranga|মাটিরাঙ্গা;Panchhari|পানছড়ি;Ramgarh|রামগড়;Other|অন্যান্য / সিটি এলাকা","Bandarban":"Alikadam|আলীকদম;Bandarban Sadar|বান্দরবান সদর;Lama|লামা;Naikkhongchhari|নাইক্ষ্যংছড়ি;Rowangchhari|রোয়াংছড়ি;Ruma|রুমা;Thanchi|থানচি;Other|অন্যান্য / সিটি এলাকা","Sirajganj":"Belkuchi|বেলকুচি;Chouhali|চৌহালি;Kamarkhanda|কামারখন্দ;Kazipur|কাজীপুর;Rayganj|রায়গঞ্জ;Shahjadpur|শাহজাদপুর;Sirajganj Sadar|সিরাজগঞ্জ সদর;Tarash|তাড়াশ;Ullapara|উল্লাপাড়া;Other|অন্যান্য / সিটি এলাকা","Pabna":"Atgharia|আটঘরিয়া;Bera|বেড়া;Bhangura|ভাঙ্গুড়া;Chatmohar|চাটমোহর;Faridpur|ফরিদপুর;Ishwardi|ঈশ্বরদী;Pabna Sadar|পাবনা সদর;Santhia|সাঁথিয়া;Sujanagar|সুজানগর;Other|অন্যান্য / সিটি এলাকা","Bogura":"Adamdighi|আদমদিঘি;Bogura Sadar|বগুড়া সদর;Dhunat|ধুনট;Dupchachia|দুপচাচিঁয়া;Gabtali|গাবতলী;Kahaloo|কাহালু;Nandigram|নন্দিগ্রাম;Sariakandi|সারিয়াকান্দি;Shajahanpur|শাজাহানপুর;Sherpur|শেরপুর;Shibganj|শিবগঞ্জ;Sonatala|সোনাতলা;Other|অন্যান্য / সিটি এলাকা","Rajshahi":"Bagha|বাঘা;Bagmara|বাগমারা;Charghat|চারঘাট;Durgapur|দুর্গাপুর;Godagari|গোদাগাড়ী;Mohanpur|মোহনপুর;Paba|পবা;Puthia|পুঠিয়া;Tanore|তানোর;Other|অন্যান্য / সিটি এলাকা","Natore":"Bagatipara|বাগাতিপাড়া;Baraigram|বড়াইগ্রাম;Gurudaspur|গুরুদাসপুর;Lalpur|লালপুর;Naldanga|নলডাঙ্গা;Natore Sadar|নাটোর সদর;Singra|সিংড়া;Other|অন্যান্য / সিটি এলাকা","Joypurhat":"Akkelpur|আক্কেলপুর;Joypurhat Sadar|জয়পুরহাট সদর;Kalai|কালাই;Khetlal|ক্ষেতলাল;Panchbibi|পাঁচবিবি;Other|অন্যান্য / সিটি এলাকা","Chapainawabganj":"Bholahat|ভোলাহাট;Chapainawabganj Sadar|চাঁপাইনবাবগঞ্জ সদর;Gomastapur|গোমস্তাপুর;Nachole|নাচোল;Shibganj|শিবগঞ্জ;Other|অন্যান্য / সিটি এলাকা","Naogaon":"Atrai|আত্রাই;Badalgachhi|বদলগাছী;Dhamoirhat|ধামইরহাট;Mahadebpur|মহাদেবপুর;Manda|মান্দা;Naogaon Sadar|নওগাঁ সদর;Niamatpur|নিয়ামতপুর;Patnitala|পত্নিতলা;Porsha|পোরশা;Raninagar|রাণীনগর;Sapahar|সাপাহার;Other|অন্যান্য / সিটি এলাকা","Jashore":"Abhaynagar|অভয়নগর;Bagharpara|বাঘারপাড়া;Chaugachha|চৌগাছা;Jashore Sadar|যশোর সদর;Jhikargachha|ঝিকরগাছা;Keshabpur|কেশবপুর;Manirampur|মণিরামপুর;Sharsha|শার্শা;Other|অন্যান্য / সিটি এলাকা","Satkhira":"Ashashuni|আশাশুনি;Debhata|দেবহাটা;Kalaroa|কলারোয়া;Kaliganj|কালিগঞ্জ;Satkhira Sadar|সাতক্ষীরা সদর;Shyamnagar|শ্যামনগর;Tala|তালা;Other|অন্যান্য / সিটি এলাকা","Meherpur":"Gangni|গাংনী;Meherpur Sadar|মেহেরপুর সদর;Mujibnagar|মুজিবনগর;Other|অন্যান্য / সিটি এলাকা","Narail":"Kalia|কালিয়া;Lohagara|লোহাগড়া;Narail Sadar|নড়াইল সদর;Other|অন্যান্য / সিটি এলাকা","Chuadanga":"Alamdanga|আলমডাঙ্গা;Chuadanga Sadar|চুয়াডাঙ্গা সদর;Damurhuda|দামুড়হুদা;Jibannagar|জীবননগর;Other|অন্যান্য / সিটি এলাকা","Kushtia":"Bheramara|ভেড়ামারা;Daulatpur|দৌলতপুর;Khoksa|খোকসা;Kumarkhali|কুমারখালী;Kushtia Sadar|কুষ্টিয়া সদর;Mirpur|মিরপুর;Other|অন্যান্য / সিটি এলাকা","Magura":"Magura Sadar|মাগুরা সদর;Mohammadpur|মহম্মদপুর;Shalikha|শালিখা;Sreepur|শ্রীপুর;Other|অন্যান্য / সিটি এলাকা","Khulna":"Batiaghata|বটিয়াঘাটা;Dacope|দাকোপ;Dighalia|দিঘলিয়া;Dumuria|ডুমুরিয়া;Koyra|কয়রা;Paikgachha|পাইকগাছা;Phultala|ফুলতলা;Rupsa|রূপসা;Terokhada|তেরখাদা;Other|অন্যান্য / সিটি এলাকা","Bagerhat":"Bagerhat Sadar|বাগেরহাট সদর;Chitalmari|চিতলমারী;Fakirhat|ফকিরহাট;Kachua|কচুয়া;Mollahat|মোল্লাহাট;Mongla|মোংলা;Morelganj|মোড়েলগঞ্জ;Rampal|রামপাল;Sharankhola|শরণখোলা;Other|অন্যান্য / সিটি এলাকা","Jhenaidah":"Harinakundu|হরিণাকুন্ডু;Jhenaidah Sadar|ঝিনাইদহ সদর;Kaliganj|কালীগঞ্জ;Kotchandpur|কোটচাঁদপুর;Maheshpur|মহেশপুর;Shailkupa|শৈলকুপা;Other|অন্যান্য / সিটি এলাকা","Jhalokati":"Jhalokathi Sadar|ঝালকাঠি সদর;Kanthalia|কাঠালিয়া;Nalchhity|নলছিটি;Rajapur|রাজাপুর;Other|অন্যান্য / সিটি এলাকা","Patuakhali":"Bauphal|বাউফল;Dashmina|দশমিনা;Dumki|দুমকি;Galachipa|গলাচিপা;Kalapara|কলাপাড়া;Mirzaganj|মির্জাগঞ্জ;Patuakhali Sadar|পটুয়াখালী সদর;Rangabali|রাঙ্গাবালী;Other|অন্যান্য / সিটি এলাকা","Pirojpur":"Bhandaria|ভান্ডারিয়া;Indurkani|ইন্দুরকানী;Kawkhali|কাউখালী;Mathbaria|মঠবাড়ীয়া;Nazirpur|নাজিরপুর;Nesarabad (Swarupkathi)|নেছারাবাদ;Pirojpur Sadar|পিরোজপুর সদর;Other|অন্যান্য / সিটি এলাকা","Barishal":"Agailjhara|আগৈলঝাড়া;Babuganj|বাবুগঞ্জ;Bakerganj|বাকেরগঞ্জ;Banaripara|বানারীপাড়া;Barishal Sadar (Kotwali)|বরিশাল সদর;Gaurnadi|গৌরনদী;Hijla|হিজলা;Mehendiganj|মেহেন্দিগঞ্জ;Muladi|মুলাদী;Ujirpur|উজিরপুর;Other|অন্যান্য / সিটি এলাকা","Bhola":"Bhola Sadar|ভোলা সদর;Borhanuddin|বোরহান উদ্দিন;Charfasson|চরফ্যাশন;Daulatkhan|দৌলতখান;Lalmohan|লালমোহন;Monpura|মনপুরা;Tazumuddin|তজুমদ্দিন;Other|অন্যান্য / সিটি এলাকা","Barguna":"Amtali|আমতলী;Bamna|বামনা;Barguna Sadar|বরগুনা সদর;Betagi|বেতাগী;Patharghata|পাথরঘাটা;Taltali|তালতলি;Other|অন্যান্য / সিটি এলাকা","Sylhet":"Balaganj|বালাগঞ্জ;Beanibazar|বিয়ানীবাজার;Bishwanath|বিশ্বনাথ;Companiganj|কোম্পানীগঞ্জ;Dakkhin Surma|দক্ষিণ সুরমা;Fenchuganj|ফেঞ্চুগঞ্জ;Golapganj|গোলাপগঞ্জ;Gowainghat|গোয়াইনঘাট;Jaintapur|জৈন্তাপুর;Kanaighat|কানাইঘাট;Osmaninagar|ওসমানী নগর;Sylhet Sadar|সিলেট সদর;Zakiganj|জকিগঞ্জ;Other|অন্যান্য / সিটি এলাকা","Moulvibazar":"Baralekha|বড়লেখা;Juri|জুড়ী;Kamalganj|কমলগঞ্জ;Kulaura|কুলাউড়া;Moulvibazar Sadar|মৌলভীবাজার সদর;Rajnagar|রাজনগর;Sreemangal|শ্রীমঙ্গল;Other|অন্যান্য / সিটি এলাকা","Habiganj":"Ajmiriganj|আজমিরীগঞ্জ;Bahubal|বাহুবল;Baniachong|বানিয়াচং;Chunarughat|চুনারুঘাট;Habiganj Sadar|হবিগঞ্জ সদর;Lakhai|লাখাই;Madhabpur|মাধবপুর;Nabiganj|নবীগঞ্জ;Shayestaganj|শায়েস্তাগঞ্জ;Other|অন্যান্য / সিটি এলাকা","Sunamganj":"Bishwambharpur|বিশ্বম্ভরপুর;Chhatak|ছাতক;Derai|দিরাই;Dharmapasha|ধর্মপাশা;Dowarabazar|দোয়ারাবাজার;Jagannathpur|জগন্নাথপুর;Jamalganj|জামালগঞ্জ;Madhyanagar|মধ্যনগর;Shalla|শাল্লা;Shantiganj|শান্তিগঞ্জ;Sunamganj Sadar|সুনামগঞ্জ সদর;Tahirpur|তাহিরপুর;Other|অন্যান্য / সিটি এলাকা","Narsingdi":"Belabo|বেলাবো;Manohardi|মনোহরদী;Narsingdi Sadar|নরসিংদী সদর;Palash|পলাশ;Raipura|রায়পুরা;Shibpur|শিবপুর;Other|অন্যান্য / সিটি এলাকা","Gazipur":"Gazipur Sadar|গাজীপুর সদর;Kaliakair|কালিয়াকৈর;Kaliganj|কালীগঞ্জ;Kapasia|কাপাসিয়া;Sreepur|শ্রীপুর;Other|অন্যান্য / সিটি এলাকা","Shariatpur":"Bhedarganj|ভেদরগঞ্জ;Damudya|ডামুড্যা;Gosairhat|গোসাইরহাট;Naria|নড়িয়া;Shariatpur Sadar|শরিয়তপুর সদর;Zajira|জাজিরা;Other|অন্যান্য / সিটি এলাকা","Narayanganj":"Araihazar|আড়াইহাজার;Bandar|বন্দর;Narayanganj Sadar|নারায়নগঞ্জ সদর;Rupganj|রূপগঞ্জ;Sonargaon|সোনারগাঁ;Other|অন্যান্য / সিটি এলাকা","Tangail":"Basail|বাসাইল;Bhuanpur|ভুয়াপুর;Delduar|দেলদুয়ার;Dhanbari|ধনবাড়ী;Ghatail|ঘাটাইল;Gopalpur|গোপালপুর;Kalihati|কালিহাতী;Madhupur|মধুপুর;Mirzapur|মির্জাপুর;Nagarpur|নাগরপুর;Sakhipur|সখিপুর;Tangail Sadar|টাঙ্গাইল সদর;Other|অন্যান্য / সিটি এলাকা","Kishoreganj":"Austagram|অষ্টগ্রাম;Bajitpur|বাজিতপুর;Bhairab|ভৈরব;Hossainpur|হোসেনপুর;Itna|ইটনা;Karimganj|করিমগঞ্জ;Katiadi|কটিয়াদী;Kishoreganj Sadar|কিশোরগঞ্জ সদর;Kuliarchar|কুলিয়ারচর;Mithamain|মিঠামইন;Nikli|নিকলী;Pakundia|পাকুন্দিয়া;Tarail|তাড়াইল;Other|অন্যান্য / সিটি এলাকা","Manikganj":"Daulatpur|দৌলতপুর;Ghior|ঘিওর;Harirampur|হরিরামপুর;Manikganj Sadar|মানিকগঞ্জ সদর;Saturia|সাটুরিয়া;Shibalay|শিবালয়;Singair|সিংগাইর;Other|অন্যান্য / সিটি এলাকা","Dhaka":"Dhamrai|ধামরাই;Dohar|দোহার;Keraniganj|কেরাণীগঞ্জ;Nawabganj|নবাবগঞ্জ;Savar|সাভার;Other|অন্যান্য / সিটি এলাকা","Munshiganj":"Gazaria|গজারিয়া;Louhajang|লৌহজং;Munshiganj Sadar|মুন্সিগঞ্জ সদর;Sirajdikhan|সিরাজদিখান;Sreenagar|শ্রীনগর;Tongibari|টংগীবাড়ি;Other|অন্যান্য / সিটি এলাকা","Rajbari":"Baliakandi|বালিয়াকান্দি;Goalanda|গোয়ালন্দ;Kalukhali|কালুখালী;Pangsha|পাংশা;Rajbari Sadar|রাজবাড়ী সদর;Other|অন্যান্য / সিটি এলাকা","Madaripur":"Dasar|ডাসার;Kalkini|কালকিনি;Madaripur Sadar|মাদারীপুর সদর;Rajoir|রাজৈর;Shibchar|শিবচর;Other|অন্যান্য / সিটি এলাকা","Gopalganj":"Gopalganj Sadar|গোপালগঞ্জ সদর;Kashiani|কাশিয়ানী;Kotalipara|কোটালীপাড়া;Muksudpur|মুকসুদপুর;Tungipara|টুংগীপাড়া;Other|অন্যান্য / সিটি এলাকা","Faridpur":"Alfadanga|আলফাডাঙ্গা;Bhanga|ভাঙ্গা;Boalmari|বোয়ালমারী;Char Bhadrasan|চরভদ্রাসন;Faridpur Sadar|ফরিদপুর সদর;Madhukhali|মধুখালী;Nagarkanda|নগরকান্দা;Sadarpur|সদরপুর;Saltha|সালথা;Other|অন্যান্য / সিটি এলাকা","Panchagarh":"Atowari|আটোয়ারী;Boda|বোদা;Debiganj|দেবীগঞ্জ;Panchagarh Sadar|পঞ্চগড় সদর;Tentulia|তেতুলিয়া;Other|অন্যান্য / সিটি এলাকা","Dinajpur":"Birampur|বিরামপুর;Birganj|বীরগঞ্জ;Birol|বিরল;Bochaganj|বোচাগঞ্জ;Chirirbandar|চিরিরবন্দর;Dinajpur Sadar|দিনাজপুর সদর;Fulbari|ফুলবাড়ী;Ghoraghat|ঘোড়াঘাট;Hakimpur|হাকিমপুর;Kaharole|কাহারোল;Khansama|খানসামা;Nababganj|নবাবগঞ্জ;Parbatipur|পার্বতীপুর;Other|অন্যান্য / সিটি এলাকা","Lalmonirhat":"Aditmari|আদিতমারী;Hatibandha|হাতীবান্ধা;Kaliganj|কালীগঞ্জ;Lalmonirhat Sadar|লালমনিরহাট সদর;Patgram|পাটগ্রাম;Other|অন্যান্য / সিটি এলাকা","Nilphamari":"Dimla|ডিমলা;Domar|ডোমার;Jaldhaka|জলঢাকা;Kishoreganj|কিশোরগঞ্জ;Nilphamari Sadar|নীলফামারী সদর;Saidpur|সৈয়দপুর;Other|অন্যান্য / সিটি এলাকা","Gaibandha":"Fulchhari|ফুলছড়ি;Gaibandha Sadar|গাইবান্ধা সদর;Gobindaganj|গোবিন্দগঞ্জ;Palashbari|পলাশবাড়ী;Sadullapur|সাদুল্লাপুর;Saghata|সাঘাটা;Sundarganj|সুন্দরগঞ্জ;Other|অন্যান্য / সিটি এলাকা","Thakurgaon":"Baliadangi|বালিয়াডাঙ্গী;Bhulli|ভূল্লী;Haripur|হরিপুর;Pirganj|পীরগঞ্জ;Ranishankail|রাণীশংকৈল;Ruhia|রূহিয়া;Thakurgaon Sadar|ঠাকুরগাঁও সদর;Other|অন্যান্য / সিটি এলাকা","Rangpur":"Badarganj|বদরগঞ্জ;Gangachara|গংগাচড়া;Kaunia|কাউনিয়া;Mithapukur|মিঠাপুকুর;Pirgachha|পীরগাছা;Pirganj|পীরগঞ্জ;Rangpur Sadar|রংপুর সদর;Taraganj|তারাগঞ্জ;Other|অন্যান্য / সিটি এলাকা","Kurigram":"Bhurungamari|ভুরুঙ্গামারী;Chilmari|চিলমারী;Kurigram Sadar|কুড়িগ্রাম সদর;Nageshwari|নাগেশ্বরী;Phulbari|ফুলবাড়ী;Rajarhat|রাজারহাট;Rajibpur|চর রাজিবপুর;Roumari|রৌমারী;Ulipur|উলিপুর;Other|অন্যান্য / সিটি এলাকা","Sherpur":"Jhenaigati|ঝিনাইগাতী;Nakla|নকলা;Nalitabari|নালিতাবাড়ী;Sherpur Sadar|শেরপুর সদর;Sreebardi|শ্রীবরদী;Other|অন্যান্য / সিটি এলাকা","Mymensingh":"Bhaluka|ভালুকা;Dhobaura|ধোবাউড়া;Fulbaria|ফুলবাড়ীয়া;Fulpur|ফুলপুর;Gafargaon|গফরগাঁও;Gouripur|গৌরীপুর;Haluaghat|হালুয়াঘাট;Ishwarganj|ঈশ্বরগঞ্জ;Muktagachha|মুক্তাগাছা;Mymensingh Sadar|ময়মনসিংহ সদর;Nandail|নান্দাইল;Tarakanda|তারাকান্দা;Trishal|ত্রিশাল;Other|অন্যান্য / সিটি এলাকা","Jamalpur":"Bakshiganj|বকশীগঞ্জ;Dewanganj|দেওয়ানগঞ্জ;Islampur|ইসলামপুর;Jamalpur Sadar|জামালপুর সদর;Madarganj|মাদারগঞ্জ;Melandaha|মেলান্দহ;Sarishabari|সরিষাবাড়ী;Other|অন্যান্য / সিটি এলাকা","Netrokona":"Atpara|আটপাড়া;Barhatta|বারহাট্টা;Durgapur|দুর্গাপুর;Kalmakanda|কলমাকান্দা;Kendua|কেন্দুয়া;Khaliajuri|খালিয়াজুরী;Madan|মদন;Mohanganj|মোহনগঞ্জ;Netrakona Sadar|নেত্রকোণা সদর;Purbadhala|পূর্বধলা;Other|অন্যান্য / সিটি এলাকা"};
 let lang = 'bn', donors = [], requests = [], photos = [];
 
 const tx = s => s.split('|')[lang === 'en' ? 0 : 1];
@@ -330,7 +337,7 @@ function normPhone(v) {
 const MSG = {
   ok:'Done|সফল হয়েছে', duplicate:'Phone, NID or TrxID already used|এই ফোন, NID বা TrxID আগে ব্যবহার হয়েছে',
   blocked:'Blocked. Contact admin|ব্লক করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন', wrong:'Phone or password is wrong|ফোন বা পাসওয়ার্ড ভুল',
-  locked:'Too many tries. Wait 15 minutes|অনেকবার ভুল হয়েছে। ১৫ মিনিট পর চেষ্টা করুন', invalid:'Check your information|তথ্যগুলো আবার দেখুন'
+  locked:'Too many tries. Wait 15 minutes|অনেকবার ভুল হয়েছে। 15 মিনিট পর চেষ্টা করুন', invalid:'Check your information|তথ্যগুলো আবার দেখুন'
 };
 const eventPhotos = g => g.photos ||= g.image ? [{ id: g.id, image: g.image }] : [];
 const local = {
@@ -420,11 +427,30 @@ function fillSelects() {
 function fillDistricts(p) {
   const div = $(p+'-div').value;
   options($(p+'-dist'), tx('District|জেলা'), div ? LOC[div].split(',') : []);
+  fillUpazilas(p);
 }
-function fillAreas() { $('areas').innerHTML = $('j-dist').value === 'Chattogram' ? CTG.map(a => `<option value="${a}">`).join('') : ''; }
+function fillUpazilas(p) {
+  const el = $(p+'-upz'); if (!el) return;
+  const old = el.value, list = (UPZ[$(p+'-dist').value] || '').split(';').filter(Boolean);
+  el.innerHTML = `<option value="">${tx('Upazila|উপজেলা')} *</option>` + list.map(x => `<option value="${x.split('|')[0]}">${tx(x)}</option>`).join('');
+  el.value = old;
+}
+const upzName = d => d.upazila && d.upazila !== 'Other' ? tx((UPZ[d.district] || '').split(';').find(x => x.startsWith(d.upazila + '|')) || d.upazila + '|' + d.upazila) : '';
+const place = d => [d.area, upzName(d), d.district].filter(Boolean).join(', ');
+const PASS_RULES = [[v => v.length >= 8, '8+ characters|কমপক্ষে 8 অক্ষর'], [v => /[a-z]/.test(v), 'A small letter (abc)|ছোট হাতের অক্ষর (abc)'],
+  [v => /[A-Z]/.test(v), 'A capital letter (ABC)|বড় হাতের অক্ষর (ABC)'], [v => /[0-9]/.test(v), 'A number (123)|সংখ্যা (123)'], [v => /[^A-Za-z0-9]/.test(v), 'A symbol (#@*)|চিহ্ন (#@*)']];
+const strongPass = v => PASS_RULES.every(r => r[0](v));
+const PASS_HELP = 'Password এ লাগবে: কমপক্ষে 8 অক্ষর, ছোট হাতের ও বড় হাতের অক্ষর, সংখ্যা এবং চিহ্ন (#@*)';
+function passCheck(el) {
+  $(el.id + '-rules').innerHTML = PASS_RULES.map(([ok, label]) => `<span style="color:${ok(el.value) ? '#059669' : '#dc2626'}">${ok(el.value) ? '✓' : '✗'} ${tx(label)}</span>`).join('');
+}
+const yearsAgo = n => { const [y, rest] = [today().slice(0, 4), today().slice(4)]; return (y - n) + (rest === '-02-29' ? '-02-28' : rest); };
+function ageOf(v) { if (!v) return null; const t = today(); return +t.slice(0, 4) - +v.slice(0, 4) - (t.slice(5) < v.slice(5) ? 1 : 0); }
+const badAge = v => { const a = ageOf(v); return a === null || a < 18 || a > 60; };
+const AGE_MSG = 'Age must be 18 to 60. Check birth date|বয়স 18 থেকে 60 হতে হবে, জন্ম তারিখ দেখুন';
 function cashToggle(p) { $(p+'-trx').classList.toggle('hidden', $(p+'-method').value === 'Cash'); }
 function payFields(p, cash) {
-  return `<p class="text-sm font-bold">Send Money ১০০৳: <span class="select-all">${PAY_NUMBER}</span> <button type="button" class="btn soft" onclick="copyPay()">Copy</button></p>
+  return `<p class="text-sm font-bold">Send Money: <span class="select-all">${PAY_NUMBER}</span> <button type="button" class="btn soft" onclick="copyPay()">Copy</button></p>
   <input id="${p}-nid" class="inp" inputmode="numeric" maxlength="17" placeholder="NID (10/13/17 digits) *">
   <select id="${p}-method" class="inp" onchange="cashToggle('${p}')"><option value="">${cash ? 'Payment *' : 'bKash / Nagad / Rocket *'}</option><option>bKash</option><option>Nagad</option><option>Rocket</option>${cash ? '<option value="Cash">Cash (হাতে দিয়েছে)</option>' : ''}</select>
   <input id="${p}-trx" class="inp" maxlength="30" placeholder="Transaction ID *">`;
@@ -476,13 +502,15 @@ async function register(e) {
   const v = id => $(id).value.trim(), phone = normPhone(v('j-phone'));
   if (!phone) return toast(tx('Invalid phone number|ফোন নম্বর সঠিক নয়'), false);
   if (v('j-last') > today()) return toast(tx('Date cannot be in the future|ভবিষ্যতের তারিখ দেওয়া যাবে না'), false);
+  if (badAge(v('j-born'))) return toast(tx(AGE_MSG), false);
+  if (!strongPass($('j-code').value)) return toast(tx('Password does not meet the rules|পাসওয়ার্ডের সব শর্ত পূরণ হয়নি'), false);
   const pay = isMemberForm() ? readPay('j') : {};
   if (!pay) return;
-  const p = { name:v('j-name'), blood:v('j-blood'), phone, gender:v('j-gender'), age:+v('j-age'), weight:+v('j-weight'),
-    division:v('j-div'), district:v('j-dist'), area:v('j-area'), donations:+v('j-count'), last_donation:v('j-last') || null,
+  const p = { name:v('j-name'), blood:v('j-blood'), phone, gender:v('j-gender'), age:ageOf(v('j-born')), birth_date:v('j-born'), weight:+v('j-weight'),
+    division:v('j-div'), district:v('j-dist'), upazila:v('j-upz'), area:v('j-area'), donations:+v('j-count'), last_donation:v('j-last') || null,
     code:$('j-code').value, member:isMemberForm(), ...pay };
   const photo = await readPhoto('j-photo'); if (photo === null) return;
-  if (await act('register_donor', { p })) { if (photo) await setPhoto(phone, p.code, photo); e.target.reset(); memberFields(); }
+  if (await act('register_donor', { p })) { if (photo) await setPhoto(phone, p.code, photo); e.target.reset(); memberFields(); fillSelects(); $('j-code-rules').innerHTML = ''; }
 }
 function myAuth() {
   const p_phone = normPhone($('m-phone').value), p_code = $('m-code').value;
@@ -494,8 +522,10 @@ async function loadMe() {
   const r = await call('get_me', a); if (!r) return;
   if (r.result !== 'ok') { logoutMe(); return toast(tx(MSG[r.result] || MSG.invalid), false); }
   const d = r.me;
-  for (const [id, k] of [['name','name'],['phone','phone'],['blood','blood'],['gender','gender'],['age','age'],['weight','weight'],['div','division'],['area','area'],['count','donations'],['last','last_donation']]) $('e-'+id).value = d[k] ?? '';
-  fillDistricts('e'); $('e-dist').value = d.district;
+  for (const [id, k] of [['name','name'],['phone','phone'],['blood','blood'],['gender','gender'],['born','birth_date'],['weight','weight'],['div','division'],['area','area'],['count','donations'],['last','last_donation']]) $('e-'+id).value = d[k] ?? '';
+  fillDistricts('e'); $('e-dist').value = d.district; fillUpazilas('e'); $('e-upz').value = d.upazila || '';
+  $('e-born').min = yearsAgo(61); $('e-born').max = yearsAgo(18);
+  $('up-box').classList.toggle('hidden', d.status === 'verified'); $('up-wait').classList.toggle('hidden', d.status !== 'pending'); $('up-btn').classList.toggle('hidden', d.status === 'pending'); hide('up-form');
   $('av-on').checked = d.available !== false; $('av-from').value = d.time_from || ''; $('av-to').value = d.time_to || '';
   $('av-days').innerHTML = DAYS.map((n, i) => `<label><input type="checkbox" value="${i}" ${availDays(d).includes(i) ? 'checked' : ''}> ${tx(n)}</label>`).join('');
   $('e-last').max = today(); $('e-avatar').innerHTML = avatar(d, 4); $('me-donations').innerHTML = postBadge(donors.find(x => x.id === d.id) || {}) + donationBox(d); hide('login-box'); show('me-box');
@@ -517,8 +547,9 @@ async function saveMe(e) {
   const v = id => $('e-'+id).value.trim(), phone = normPhone(v('phone'));
   if (!phone) return toast(tx('Invalid phone number|ফোন নম্বর সঠিক নয়'), false);
   if (v('last') > today()) return toast(tx('Date cannot be in the future|ভবিষ্যতের তারিখ দেওয়া যাবে না'), false);
-  const p = { name:v('name'), phone, blood:v('blood'), gender:v('gender'), age:+v('age'), weight:+v('weight'),
-    division:v('div'), district:v('dist'), area:v('area'), donations:+v('count'), last_donation:v('last') || null };
+  if (badAge(v('born'))) return toast(tx(AGE_MSG), false);
+  const p = { name:v('name'), phone, blood:v('blood'), gender:v('gender'), age:ageOf(v('born')), birth_date:v('born'), weight:+v('weight'),
+    division:v('div'), district:v('dist'), upazila:v('upz'), area:v('area'), donations:+v('count'), last_donation:v('last') || null };
   const photo = await readPhoto('e-photo'); if (photo === null) return;
   if (await act('save_me', { ...a, p })) {
     $('m-phone').value = phone;
@@ -535,7 +566,7 @@ async function deleteMe() {
 }
 async function upgradeMe() {
   const a = myAuth(), pay = a && readPay('u');
-  if (pay) await act('upgrade_me', { ...a, p_nid: pay.nid, p_method: pay.method, p_trx: pay.trx });
+  if (pay && await act('upgrade_me', { ...a, p_nid: pay.nid, p_method: pay.method, p_trx: pay.trx })) await loadMe();
 }
 async function addRequest(e) {
   e.preventDefault();
@@ -589,12 +620,12 @@ function renderDonors() {
   const q = $('f-q').value.toLowerCase().trim(), bg = $('f-blood').value, div = $('f-div').value, dist = $('f-dist').value;
   const groups = bg && $('f-compat').checked ? RECEIVE[bg] : bg ? [bg] : GROUPS;
   const list = donors.filter(d => groups.includes(d.blood) && (!div || d.division === div) && (!dist || d.district === dist)
-      && (!$('f-ready').checked || readyNow(d)) && (!q || `${d.name} ${d.area} ${d.district}`.toLowerCase().includes(q)))
+      && (!$('f-ready').checked || readyNow(d)) && (!q || `${d.name} ${place(d)} ${d.area} ${d.district} ${d.upazila || ''}`.toLowerCase().includes(q)))
     .sort((a,b) => readyNow(b) - readyNow(a));
   $('summary').innerHTML = GROUPS.map(g => `<button class="btn ${bg===g?'red':'soft'}" onclick="$('f-blood').value='${bg===g?'':g}';renderDonors()">${g} (${donors.filter(d=>d.blood===g).length})</button>`).join('');
   $('donors').innerHTML = list.map(d => `<div class="card">
     <div class="flex gap-3">${hasPhoto(d) ? avatar(d) : ''}${drop(d.blood)}
-    <div class="min-w-0"><b>${esc(d.name)}${tick(d)}</b> ${postBadge(d)}<p class="text-xs text-slate-500">${esc(d.area)}, ${esc(d.district)}</p>
+    <div class="min-w-0"><b>${esc(d.name)}${tick(d)}</b> ${postBadge(d)}<p class="text-xs text-slate-500">${esc(place(d))}</p>
     <p class="text-xs font-bold ${daysLeft(d)?'text-amber-600':'text-emerald-600'}">${daysLeft(d) ? daysLeft(d)+tx(' days left| দিন বাকি') : tx('Ready to donate|রক্ত দিতে পারবেন')}</p></div></div>
     ${availLine(d)}
     ${donationBox(d)}
@@ -610,7 +641,7 @@ function openCard(id) {
   const d = donors.find(x => x.id === id); if (!d || !d.is_member) return;
   const link = location.protocol.startsWith('http') ? `${location.origin}${location.pathname}?member=${d.id}` : `UBDG|${d.id}`;
   $('card').innerHTML = `<p class="text-xs font-bold text-red-600">UBDG VERIFIED MEMBER</p>${hasPhoto(d) ? `<div class="flex justify-center my-2">${avatar(d, 6)}</div>` : ''}<h3 class="text-xl font-extrabold">${esc(d.name)}${tick(d)}</h3>${postBadge(d)}
-    <div style="display:inline-block;margin:.6rem 0;padding:.4rem 1.6rem;border-radius:1rem;background:#dc2626;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="font-size:.7rem;font-weight:700">BLOOD GROUP / রক্তের গ্রুপ</div><div style="font-size:3rem;font-weight:800;line-height:1.1">${esc(d.blood)}</div></div><p class="font-bold">${esc(d.area)}, ${esc(d.district)}</p>
+    <div style="display:inline-block;margin:.6rem 0;padding:.4rem 1.6rem;border-radius:1rem;background:#dc2626;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="font-size:.7rem;font-weight:700">BLOOD GROUP / রক্তের গ্রুপ</div><div style="font-size:3rem;font-weight:800;line-height:1.1">${esc(d.blood)}</div></div><p class="font-bold">${esc(place(d))}</p>
     <img class="mx-auto my-3" alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}">
     <div class="grid gap-2 my-3 text-sm">
       <div class="rounded-xl p-2" style="background:#fef2f2">${tx('Can donate to|রক্ত দিতে পারবেন')}<br><b class="text-red-600">${GROUPS.filter(g => RECEIVE[g].includes(d.blood)).join(', ')}</b></div>
@@ -816,7 +847,7 @@ function renderServices() {
     || `<p class="text-slate-500 text-sm">${tx('No numbers added yet.|এখনো কোনো নম্বর যোগ করা হয়নি।')}</p>`;
 }
 const TIPS = [
-  ['Who can donate|কারা রক্ত দিতে পারবে', ['Age 18 to 60|বয়স ১৮ থেকে ৬০', 'Weight 50 kg or more|ওজন ৫০ কেজি বা বেশি', 'Healthy on the day|সেদিন শরীর সুস্থ থাকতে হবে', 'Gap after last donation: men 90 days, women 120 days|আগের বার দেয়ার পর বিরতি: পুরুষ ৯০ দিন, নারী ১২০ দিন']],
+  ['Who can donate|কারা রক্ত দিতে পারবে', ['Age 18 to 60|বয়স 18 থেকে 60', 'Weight 50 kg or more|ওজন 50 কেজি বা বেশি', 'Healthy on the day|সেদিন শরীর সুস্থ থাকতে হবে', 'Gap after last donation: men 90 days, women 120 days|আগের বার দেয়ার পর বিরতি: পুরুষ 90 দিন, নারী 120 দিন']],
   ['Before donating|রক্ত দেয়ার আগে', ['Drink plenty of water|প্রচুর পানি পান করুন', 'Eat a normal meal; do not come hungry|স্বাভাবিক খাবার খান, খালি পেটে আসবেন না', 'Sleep well the night before|আগের রাতে ভালো করে ঘুমান', 'Tell the doctor about any illness or medicine|অসুখ বা ওষুধ থাকলে ডাক্তারকে জানান']],
   ['After donating|রক্ত দেয়ার পর', ['Rest a while, then eat and drink something|কিছুক্ষণ বিশ্রাম নিন, কিছু খান ও পান করুন', 'Drink extra fluids that day|সেদিন বেশি করে পানি ও তরল খান', 'Avoid heavy lifting and hard exercise that day|সেদিন ভারী জিনিস তোলা ও কঠিন ব্যায়াম করবেন না', 'If you feel dizzy, lie down and raise your legs|মাথা ঘুরলে শুয়ে পড়ুন, পা উঁচু করে রাখুন', 'If bleeding starts again, press the spot and raise the arm|আবার রক্ত বের হলে জায়গাটা চেপে ধরে হাত উঁচু করুন', 'Still unwell? See a doctor|তারপরও খারাপ লাগলে ডাক্তার দেখান']]
 ];
@@ -906,10 +937,10 @@ function drawAdmin() {
   const pending = d.filter(x => x.status === 'pending'), members = d.filter(x => x.status === 'verified');
   const del = (t, id) => role === 'admin' ? `<button class="btn soft" onclick="adminAct('delete','${t}','${id}')">Delete</button>` : '';
   const row = (info, actions) => `<div class="border rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2"><div>${info}</div><div class="flex gap-2">${actions}</div></div>`;
-  const donor = x => row(`${hasPhoto(x) ? avatar(x) : ''}<b>${esc(x.name)}</b> (${esc(x.blood)}) ${x.available === false ? '• <b class="text-red-600">Available না</b> ' : ''}• ${x.status === 'verified' ? '✅ Member' : x.status === 'pending' ? '⏳ Pending' : 'Free'}<br>
-      <a class="underline" href="tel:${esc(x.phone)}">${esc(x.phone)}</a> • ${esc(x.area)}, ${esc(x.district)}
-      ${x.status !== 'none' ? `<br>NID: ${esc(x.nid)} • ${esc(x.method)} ${x.trx ? '• TrxID: ' + esc(x.trx) : ''}` : ''}`,
-    (x.status === 'pending' ? `<button class="btn red" onclick="adminAct('verify','donors','${x.id}')">Verify ১০০৳</button>` : '') + (hasPhoto(x) ? `<button class="btn soft" onclick="adminAct('nophoto','donors','${x.id}')">ছবি মুছুন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="givePost('${x.id}')">পদ দিন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="resetPass('${x.id}')">Password reset</button>` : '') + del('donors', x.id));
+  const donor = x => row(`${hasPhoto(x) ? avatar(x) : ''}<b>${esc(x.name)}</b> (${esc(x.blood)}) ${x.available === false ? '• <b class="text-red-600">Available না</b> ' : ''}• ${x.status === 'verified' ? '✅ Verified' : x.status === 'pending' ? '⏳ Pending' : 'Unverified'}<br>
+      <a class="underline" href="tel:${esc(x.phone)}">${esc(x.phone)}</a> • ${esc(place(x))}${details(x)}`,
+    (x.status === 'pending' && role !== 'admin' ? `<button class="btn red" onclick="adminAct('verify','donors','${x.id}')">Verify</button>` : '') +
+    (role === 'admin' ? `<button class="btn ${x.status === 'verified' ? 'soft' : 'red'}" onclick="setVerified('${x.id}', ${x.status !== 'verified'})">${x.status === 'verified' ? 'Unverify' : 'Verify'}</button>` : '') + (hasPhoto(x) ? `<button class="btn soft" onclick="adminAct('nophoto','donors','${x.id}')">ছবি মুছুন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="givePost('${x.id}')">পদ দিন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="resetPass('${x.id}')">Password reset</button>` : '') + del('donors', x.id));
   const none = '<p class="text-xs text-slate-500">কিছু নেই</p>';
   const views = {
     home: () => `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">` + [['মোট রক্তদাতা', d.length], ['ভেরিফাইড সদস্য', members.length], ['Verify বাকি', pending.length], ['চলমান আবেদন', requests.length], ['মতামত', f.length]]
@@ -918,20 +949,21 @@ function drawAdmin() {
     pending: () => pending.map(donor).join('') || none,
     donors: () => `${role === 'admin' ? '<div class="grid sm:grid-cols-2 gap-2"><button class="btn dark" onclick="downloadPdf(true)">PDF (NID সহ)</button><button class="btn dark" onclick="downloadPdf(false)">PDF (NID ছাড়া)</button></div>' : ''}<input class="inp" placeholder="নাম / ফোন / গ্রুপ / এলাকা" value="${esc(find)}" oninput="find=this.value;$('donor-rows').innerHTML=donorRows()"><div id="donor-rows" class="grid gap-2">${donorRows()}</div>`,
     add: () => `<form class="grid gap-2" onsubmit="staffAdd(event)">
-      <select id="s-type" class="inp" onchange="$('s-pay').classList.toggle('hidden', this.value !== 'member')"><option value="donor">Free রক্তদাতা</option><option value="member">Verified সদস্য (১০০৳)</option></select>
+      <select id="s-type" class="inp" onchange="$('s-pay').classList.toggle('hidden', this.value !== 'member')"><option value="donor">Free রক্তদাতা</option><option value="member">Verified সদস্য</option></select>
       <div class="grid sm:grid-cols-2 gap-2">
         <input id="s-name" class="inp" required maxlength="60" placeholder="পুরো নাম *">
         <select id="s-blood" class="inp" required><option value="">রক্তের গ্রুপ *</option>${GROUPS.map(g => `<option>${g}</option>`).join('')}</select>
         <input id="s-phone" type="tel" class="inp" required placeholder="মোবাইল *">
         <select id="s-gender" class="inp" required><option value="">লিঙ্গ *</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select>
-        <input id="s-age" type="number" min="18" max="60" class="inp" required placeholder="বয়স (১৮–৬০) *">
-        <input id="s-weight" type="number" min="50" max="200" class="inp" required placeholder="ওজন কেজি (৫০+) *">
+        <label class="text-xs font-bold">জন্ম তারিখ (বয়স 18-60) *<input id="s-born" type="date" min="${yearsAgo(61)}" max="${yearsAgo(18)}" class="inp" required></label>
+        <input id="s-weight" type="number" min="50" max="200" class="inp" required placeholder="ওজন কেজি (50+) *">
         <select id="s-div" class="inp" required onchange="fillDistricts('s')"><option value="">বিভাগ *</option>${Object.keys(LOC).map(x => `<option>${x}</option>`).join('')}</select>
-        <select id="s-dist" class="inp" required><option value="">জেলা *</option></select>
-        <input id="s-area" class="inp" required maxlength="80" placeholder="উপজেলা / এলাকা *">
+        <select id="s-dist" class="inp" required onchange="fillUpazilas('s')"><option value="">জেলা *</option></select>
+        <select id="s-upz" class="inp" required><option value="">উপজেলা *</option></select>
+        <input id="s-area" class="inp" required maxlength="80" placeholder="এলাকা / গ্রাম *">
         <input id="s-count" type="number" min="0" max="100" class="inp" placeholder="আগে কতবার দিয়েছেন">
         <label class="text-xs font-bold">শেষ রক্তদানের তারিখ<input id="s-last" type="date" max="${today()}" class="inp"></label>
-        <label class="text-xs font-bold">Password (৬+) *<input id="s-code" class="inp" required minlength="6"></label>
+        <label class="text-xs font-bold">Password *<input id="s-code" class="inp" required minlength="8" oninput="passCheck(this)"><span id="s-code-rules" class="grid mt-1"></span></label>
       </div>
       <label class="text-xs font-bold">প্রোফাইল ছবি (ঐচ্ছিক)<input id="s-photo" type="file" accept="image/*" class="inp"></label>
       <div id="s-pay" class="hidden grid gap-2">${payFields('s', role !== 'officer')}</div>
@@ -953,7 +985,7 @@ function drawAdmin() {
         <select id="st-donor" class="inp" required><option value="">সদস্য বাছাই করুন *</option>${[...d].sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${x.id}" ${x.id === staffPick ? 'selected' : ''}>${esc(x.name)} — ${esc(x.phone)}</option>`).join('')}</select>
         <select id="st-role" class="inp"><option value="moderator">Moderator</option><option value="officer">Officer</option></select>
         <input id="st-email" type="email" class="inp" required placeholder="তার Gmail *" autocomplete="off">
-        <input id="st-pass" class="inp" required minlength="8" placeholder="Temporary password (৮+) *" autocomplete="off">
+        <input id="st-pass" class="inp" required minlength="8" placeholder="Temporary password *" autocomplete="off" oninput="passCheck(this)"><span id="st-pass-rules" class="grid text-xs font-bold"></span>
         <button class="btn red">পদ দিন</button></form>` +
       (staff.map(s => row(`<b>${esc(s.name || (s.role === 'admin' ? 'Admin' : '—'))}</b> • ${esc(s.role)}<br>${esc(s.email)}`,
         s.role === 'admin' ? '' : `<button class="btn soft" onclick="removeStaff('${s.user_id}')">পদ বাদ</button>`) +
@@ -965,7 +997,7 @@ function drawAdmin() {
     blacklist: () => `<div class="flex gap-2"><input id="bl" class="inp" placeholder="Phone / NID / TrxID"><button class="btn dark" onclick="adminAct('block')">Block</button></div>` +
       (b.map((x, i) => row(esc(x.value), role === 'admin' ? `<button class="btn soft" onclick="adminAct('unblock','blacklist','${i}')">Remove</button>` : '')).join('') || none)
   };
-  window.donorRows = () => d.filter(x => `${x.name} ${x.phone} ${x.blood} ${x.area}`.toLowerCase().includes(find.toLowerCase())).map(donor).join('') || none;
+  window.donorRows = () => d.filter(x => `${x.name} ${x.phone} ${x.blood} ${place(x)}`.toLowerCase().includes(find.toLowerCase())).map(donor).join('') || none;
   let tabs = [['home','Overview'], ['pending',`Verify (${pending.length})`], ['donors','Donors'], ['add','+ Add Donor'], ['requests','Requests'], ['gallery','Gallery'], ['services','জরুরি সেবা'], ['feedback','Feedback'], ['blacklist','Blacklist']];
   if (role === 'admin') { const n = staff.filter(s => s.leave_reason).length; tabs.push(['staff', 'Moderator / Officer' + (n ? ` (${n})` : '')]); }
   if (role === 'officer') tabs = [['add','+ Add Donor'], ['requests','Requests']];
@@ -980,19 +1012,21 @@ async function staffAdd(e) {
   const v = id => $('s-'+id).value.trim(), phone = normPhone(v('phone')), member = v('type') === 'member';
   if (!phone) return toast(tx('Invalid phone number|ফোন নম্বর সঠিক নয়'), false);
   if (v('last') > today()) return toast(tx('Date cannot be in the future|ভবিষ্যতের তারিখ দেওয়া যাবে না'), false);
+  if (badAge(v('born'))) return toast(tx(AGE_MSG), false);
+  if (!strongPass($('s-code').value)) return toast(PASS_HELP, false);
   const pay = member ? readPay('s') : {};
   if (!pay) return;
-  const p = { name:v('name'), blood:v('blood'), phone, gender:v('gender'), age:+v('age'), weight:+v('weight'),
-    division:v('div'), district:v('dist'), area:v('area'), donations:+v('count'), last_donation:v('last') || null,
+  const p = { name:v('name'), blood:v('blood'), phone, gender:v('gender'), age:ageOf(v('born')), birth_date:v('born'), weight:+v('weight'),
+    division:v('div'), district:v('dist'), upazila:v('upz'), area:v('area'), donations:+v('count'), last_donation:v('last') || null,
     code:$('s-code').value, member, ...pay };
   const photo = await readPhoto('s-photo'); if (photo === null) return;
   if (await act('staff_add_donor', { p })) { if (photo) await setPhoto(phone, p.code, photo); await renderAdmin(); }
 }
 async function resetPass(id) {
   const d = data.d.find(x => x.id === id); if (!d) return;
-  const code = prompt(`${d.name} (${d.phone}) — নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)`);
+  const code = prompt(`${d.name} (${d.phone}) — নতুন পাসওয়ার্ড (8+ অক্ষর, ছোট-বড় হাতের, সংখ্যা, চিহ্ন)`);
   if (code === null) return;
-  if (code.length < 6) return toast('কমপক্ষে ৬ অক্ষর দিন', false);
+  if (!strongPass(code)) return toast(PASS_HELP, false);
   if (sb) await act('staff_reset_password', { p_id: id, p_code: code });
   else { const s = local.read(); s.d.find(x => x.id === id).code = code; localStorage.setItem('ubdg_v4', JSON.stringify(s)); toast(tx(MSG.ok)); }
 }
@@ -1021,7 +1055,7 @@ async function downloadPdf(withNid) {
   if (!data.d.length) return toast('কোনো donor নেই', false);
   await document.fonts?.ready;
   const cols = [['#', 50, (x, i) => i + 1], ['নাম', withNid ? 300 : 420, x => x.name], ['Group', 90, x => x.blood], ['Phone', 190, x => x.phone],
-    ['এলাকা', withNid ? 220 : 280, x => x.area], ...(withNid ? [['NID', 230, x => x.nid || '—']] : []), ['ধরন', 100, x => x.status === 'verified' ? 'Member' : x.status === 'pending' ? 'Pending' : 'Free']];
+    ['এলাকা', withNid ? 220 : 280, x => place(x)], ...(withNid ? [['NID', 230, x => x.nid || '—']] : []), ['ধরন', 100, x => x.status === 'verified' ? 'Member' : x.status === 'pending' ? 'Pending' : 'Free']];
   const W = 1240, H = 1754, PER = 36, left = (W - cols.reduce((s, c) => s + c[1], 0)) / 2, font = 'px "Hind Siliguri", Inter, sans-serif';
   const list = [...data.d].sort((a, b) => a.blood.localeCompare(b.blood) || a.name.localeCompare(b.name));
   const total = Math.ceil(list.length / PER), pages = [];
@@ -1046,6 +1080,19 @@ async function downloadPdf(withNid) {
   a.download = `ubdg-donors-${today()}${withNid ? '-NID' : ''}.pdf`; document.body.appendChild(a); a.click(); a.remove();
 }
 
+function details(x) {
+  const rows = [['লিঙ্গ', x.gender === 'female' ? 'মহিলা' : 'পুরুষ'], ['জন্ম তারিখ', dmy(x.birth_date)], ['বয়স', ageOf(x.birth_date) ?? x.age], ['ওজন', x.weight && x.weight + ' kg'],
+    ['বিভাগ', x.division], ['জেলা', x.district], ['উপজেলা', upzName(x) || (x.upazila === 'Other' ? 'অন্যান্য' : '')], ['এলাকা', x.area], ['মোট রক্তদান', x.donations], ['শেষ রক্তদান', dmy(x.last_donation)],
+    ['Available', x.available === false ? 'না' : 'হ্যাঁ'], ['সময়', x.time_from && x.time_from + ' - ' + x.time_to], ['NID', x.nid], ['Payment', x.method], ['TrxID', x.trx]];
+  return `<details class="mt-1"><summary class="font-bold cursor-pointer text-red-600">সব তথ্য দেখুন</summary><div class="mt-1">${rows.map(([l, v]) => `<p><b>${l}:</b> ${esc(v === 0 ? 0 : v || '—')}</p>`).join('')}</div></details>`;
+}
+async function setVerified(id, on) {
+  if (!confirm(on ? 'এই প্রোফাইল Verified করবেন?' : 'Verified তুলে নেবেন?')) return;
+  if (sb) await act('staff_set_verified', { p_id: id, p_on: on });
+  else { const s = local.read(); s.d.find(x => x.id === id).status = on ? 'verified' : 'none'; localStorage.setItem('ubdg_v4', JSON.stringify(s)); toast(tx(MSG.ok)); }
+  await renderAdmin(); await load();
+}
+
 /* ---------- পদ ও পাসওয়ার্ড ---------- */
 let staffPick = '', staff = [], mustChange = false, leavePending = false;
 async function askLeave() {
@@ -1063,6 +1110,7 @@ async function addStaff(e) {
   e.preventDefault();
   if (!sb) return toast('Database ছাড়া হবে না', false);
   const body = { donor_id: $('st-donor').value, role: $('st-role').value, email: $('st-email').value.trim(), password: $('st-pass').value };
+  if (!strongPass(body.password)) return toast(PASS_HELP, false);
   const btn = e.target.querySelector('button'); btn.disabled = true;
   const { data: res, error } = await sb.functions.invoke('staff', { body });
   btn.disabled = false;
@@ -1075,9 +1123,9 @@ async function removeStaff(id) {
   if (confirm('পদ বাদ দেবেন?') && await act('staff_remove', { p_user: id })) await renderAdmin();
 }
 async function changePassword() {
-  const password = prompt('নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)');
+  const password = prompt('নতুন পাসওয়ার্ড (8+ অক্ষর, ছোট-বড় হাতের, সংখ্যা, চিহ্ন)');
   if (password === null) return;
-  if (password.length < 8) return toast('কমপক্ষে ৮ অক্ষর দিন', false);
+  if (!strongPass(password)) return toast(PASS_HELP, false);
   if (!sb) return toast('Database ছাড়া হবে না', false);
   const { error } = await sb.auth.updateUser({ password, data: { must_change: false } });
   if (error) return toast(error.message, false);
@@ -1137,7 +1185,7 @@ addEventListener('scroll', markNav, { passive: true });
   if (!sb) show('setup-banner');
   $('member-fields').innerHTML = payFields('j');
   $('upgrade-fields').innerHTML = payFields('u');
-  $('j-last').max = today();
+  $('j-last').max = today(); $('j-born').min = yearsAgo(61); $('j-born').max = yearsAgo(18);
   applyLang(); fillSelects(); await load(); markNav();
   const m = new URLSearchParams(location.search).get('member');
   if (m) donors.some(d => d.id === m && d.is_member) ? openCard(m) : toast(tx('Not a verified member|এটি ভেরিফাইড সদস্য নয়'), false);
