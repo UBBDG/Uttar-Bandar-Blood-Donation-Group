@@ -59,6 +59,7 @@ section[id]{scroll-margin-top:4.5rem}
       <a href="#emergency" data-t="Emergency services|জরুরি সেবা"></a>
     <a href="#tips" data-t="Health tips|স্বাস্থ্য টিপস"></a>
     <a href="#help" data-t="Help|সহায়তা"></a>
+      <button type="button" class="font-semibold" onclick="openAdmin()">Admin / Moderator</button>
     </nav>
     <div class="flex gap-2 shrink-0">
       <button class="btn soft" onclick="toggleLang()" data-t="বাংলা|English"></button>
@@ -74,6 +75,7 @@ section[id]{scroll-margin-top:4.5rem}
     <a class="p-2" href="#emergency" data-t="Emergency services|জরুরি সেবা"></a>
     <a class="p-2" href="#tips" data-t="Health tips|স্বাস্থ্য টিপস"></a>
     <a class="p-2" href="#help" data-t="Help|সহায়তা"></a>
+    <button type="button" class="p-2 text-left font-semibold" onclick="openAdmin()"><i class="fa-solid fa-user-shield"></i> Admin / Moderator</button>
   </div>
 </header>
 
@@ -128,7 +130,7 @@ section[id]{scroll-margin-top:4.5rem}
       <input id="j-name" class="inp" required maxlength="60" data-ph="Full name *|পুরো নাম *">
       <select id="j-blood" class="inp bg" required></select>
       <input id="j-phone" type="tel" class="inp" required data-ph="Phone 01XXXXXXXXX *|মোবাইল 01XXXXXXXXX *">
-      <select id="j-gender" class="inp" required><option value="">Gender / লিঙ্গ *</option><option value="male">Male / পুরুষ</option><option value="female">Female / মহিলা</option></select>
+      <select id="j-gender" class="inp" required><option value="" data-t="Gender *|লিঙ্গ *"></option><option value="male" data-t="Male|পুরুষ"></option><option value="female" data-t="Female|মহিলা"></option></select>
       <label class="text-xs font-bold"><span data-t="Date of birth (age 18-60) *|জন্ম তারিখ (বয়স 18-60) *"></span><input id="j-born" type="date" class="inp" required></label>
       <input id="j-weight" type="number" min="50" max="200" class="inp" required data-ph="Weight kg (50+) *|ওজন কেজি (50+) *">
       <select id="j-div" class="inp div" required onchange="fillDistricts('j')"></select>
@@ -180,7 +182,7 @@ section[id]{scroll-margin-top:4.5rem}
         <label><span data-t="Name|নাম"></span><input id="e-name" class="inp" required maxlength="60"></label>
         <label><span data-t="Phone|মোবাইল"></span><input id="e-phone" type="tel" class="inp" required></label>
         <label><span data-t="Blood group|রক্তের গ্রুপ"></span><select id="e-blood" class="inp bg" required></select></label>
-        <label><span data-t="Gender|লিঙ্গ"></span><select id="e-gender" class="inp" required><option value="male">Male / পুরুষ</option><option value="female">Female / মহিলা</option></select></label>
+        <label><span data-t="Gender|লিঙ্গ"></span><select id="e-gender" class="inp" required><option value="male" data-t="Male|পুরুষ"></option><option value="female" data-t="Female|মহিলা"></option></select></label>
         <label><span data-t="Date of birth|জন্ম তারিখ"></span><input id="e-born" type="date" class="inp" required></label>
         <label><span data-t="Weight (kg)|ওজন (কেজি)"></span><input id="e-weight" type="number" min="50" max="200" class="inp" required></label>
         <label><span data-t="Division|বিভাগ"></span><select id="e-div" class="inp div" required onchange="fillDistricts('e')"></select></label>
@@ -249,7 +251,7 @@ section[id]{scroll-margin-top:4.5rem}
   <p class="font-bold text-white">Uttar Bandar Blood Donation Group</p>
   <p>Anowara, Karnaphuli, Chattogram • Est. 2020<br><a href="tel:+8801771416465">+880 1771-416465</a></p>
   <p class="mt-3"><a href="https://www.facebook.com/share/1Fih6K83wC/" target="_blank" rel="noopener"><i class="fa-brands fa-facebook text-xl"></i></a></p>
-  <div class="flex flex-wrap justify-center gap-2 mt-3"><button id="install-btn" class="btn red" onclick="installApp()" data-t="Install app|অ্যাপ ইনস্টল করুন"></button><button class="btn soft" onclick="openAdmin()">Admin / Moderator</button></div>
+  <div class="flex flex-wrap justify-center gap-2 mt-3"><button id="install-btn" class="btn red" onclick="installApp()" data-t="Install app|অ্যাপ ইনস্টল করুন"></button></div>
 </footer>
 
 <nav id="bottom-nav" aria-label="Main">
@@ -263,16 +265,25 @@ section[id]{scroll-margin-top:4.5rem}
 <div id="req-modal" class="modal hidden">
   <form class="box grid gap-3" onsubmit="addRequest(event)">
     <div class="flex justify-between"><h3 class="font-extrabold" data-t="Blood Request|রক্তের আবেদন"></h3><button type="button" onclick="hide('req-modal')" aria-label="Close">✕</button></div>
+    <p class="text-xs font-bold rounded-xl p-3" style="background:#fff7ed;color:#9a3412" data-t="Once you get blood, please close this request (tap 'Blood found' and enter your password), so donors are not called again.|রক্ত পেলে মনে করে আবেদনটি বন্ধ করে দিন ('রক্ত পাওয়া গেছে' চেপে password দিন), যাতে দাতাদের আর অযথা ফোন না যায়।"></p>
+    <label class="text-xs font-bold">💁 <span data-t="Patient's problem *|রোগীর সমস্যা *"></span><input id="r-problem" class="inp" required maxlength="120"></label>
+    <div class="grid grid-cols-2 gap-3 text-xs font-bold">
+      <label>🔴 <span data-t="Blood group *|রক্তের গ্রুপ *"></span><select id="r-blood" class="inp bg" required></select></label>
+      <label>💉 <span data-t="Bags *|পরিমাণ (ব্যাগ) *"></span><input id="r-units" type="number" min="1" max="10" value="1" class="inp" required></label>
+    </div>
+    <label class="text-xs font-bold">🩸 <span data-t="Hemoglobin (optional)|হিমোগ্লোবিন (ঐচ্ছিক)"></span><input id="r-hb" class="inp" maxlength="20"></label>
+    <div class="grid grid-cols-2 gap-3 text-xs font-bold">
+      <label>🗓 <span data-t="Date *|তারিখ *"></span><input id="r-date" type="date" class="inp" required></label>
+      <label>⌚ <span data-t="Time *|রক্তদানের সময় *"></span><input id="r-time" type="time" class="inp" required></label>
+    </div>
+    <label class="text-xs font-bold">🏥 <span data-t="Place of donation *|রক্তদানের স্থান *"></span><input id="r-hospital" class="inp" required maxlength="100" list="places"><datalist id="places"><option value="চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল"></option></datalist></label>
+    <label class="text-xs font-bold">☎ <span data-t="Contact number *|যোগাযোগ *"></span><input id="r-phone" type="tel" class="inp" required data-ph="01XXXXXXXXX|01XXXXXXXXX"></label>
     <div class="grid grid-cols-2 gap-3">
-      <select id="r-blood" class="inp bg" required></select>
-      <input id="r-units" type="number" min="1" max="10" value="1" class="inp" required>
       <select id="r-div" class="inp div" required onchange="fillDistricts('r')"></select>
       <select id="r-dist" class="inp" required></select>
     </div>
-    <input id="r-hospital" class="inp" required maxlength="100" data-ph="Hospital / location *|হাসপাতাল / স্থান *">
-    <input id="r-phone" type="tel" class="inp" required data-ph="Contact phone *|যোগাযোগের নম্বর *">
-    <select id="r-urgency" class="inp"><option>Critical</option><option>Urgent</option><option>Scheduled</option></select>
-    <input id="r-note" class="inp" maxlength="200" data-ph="Patient note (optional)|রোগীর তথ্য (ঐচ্ছিক)">
+    <select id="r-urgency" class="inp"><option value="Critical" data-t="Critical|অতি জরুরি"></option><option value="Urgent" data-t="Urgent|জরুরি"></option><option value="Scheduled" data-t="Scheduled|পূর্বনির্ধারিত"></option></select>
+    <input id="r-note" class="inp" maxlength="200" data-ph="Note (optional)|অন্য কিছু (ঐচ্ছিক)">
     <input id="r-code" type="password" minlength="6" class="inp" required data-ph="Password to close this request (6+)|আবেদন বন্ধ করার পাসওয়ার্ড (6+)">
     <button class="btn red" data-t="Submit|জমা দিন"></button>
   </form>
@@ -288,6 +299,22 @@ section[id]{scroll-margin-top:4.5rem}
     <button class="btn red">Login</button>
   </form>
   <div id="panel" class="hidden"></div>
+</div></div>
+<div id="verify-modal" class="modal hidden" style="z-index:55"><form class="box grid gap-3" onsubmit="submitVerify(event)">
+  <b id="v-name"></b>
+  <label class="text-xs font-bold">NID নম্বর *<input id="v-nid" class="inp" inputmode="numeric" required></label>
+  <label class="text-xs font-bold">Payment *<select id="v-method" class="inp" required onchange="$('v-trx-wrap').classList.toggle('hidden', this.value === 'Cash')"><option value="">বাছুন</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Cash</option></select></label>
+  <label id="v-trx-wrap" class="text-xs font-bold">TrxID *<input id="v-trx" class="inp"></label>
+  <button class="btn red">Verify করুন</button>
+  <button type="button" class="btn soft" onclick="hide('verify-modal')">বাতিল</button>
+</form></div>
+<div id="crop-modal" class="modal hidden" style="z-index:55"><div class="box grid gap-3 text-center" style="max-width:22rem">
+  <b data-t="Move and zoom the photo|ছবিটি টেনে ঠিক জায়গায় বসান"></b>
+  <canvas id="crop-canvas" width="480" height="480" style="width:100%;max-width:280px;margin:auto;touch-action:none;cursor:grab;border-radius:1rem;border:2px solid #e2e8f0"
+    onpointerdown="this.setPointerCapture(event.pointerId);crop.last=[event.clientX,event.clientY]" onpointermove="dragCrop(event)" onpointerup="crop&&(crop.last=null)" onpointercancel="crop&&(crop.last=null)"></canvas>
+  <label class="text-xs font-bold"><span data-t="Zoom|ছোট / বড়"></span><input id="crop-zoom" type="range" min="1" max="4" step="0.01" value="1" style="width:100%" oninput="zoomCrop(+this.value)"></label>
+  <button type="button" class="btn red" onclick="endCrop(true)" data-t="OK|ঠিক আছে"></button>
+  <button type="button" class="btn soft" onclick="endCrop(false)" data-t="Cancel|বাতিল"></button>
 </div></div>
 <div id="toast" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[60] hidden text-white text-sm font-semibold rounded-xl px-4 py-3"></div>
 
@@ -320,6 +347,8 @@ const UPZ = {"Cumilla":"Adarsha Sadar|কুমিল্লা আদর্শ �
 let lang = 'bn', donors = [], requests = [], photos = [];
 
 const tx = s => s.split('|')[lang === 'en' ? 0 : 1];
+const BN_PLACE = {"Chattogram":"চট্টগ্রাম","Rajshahi":"রাজশাহী","Khulna":"খুলনা","Barishal":"বরিশাল","Sylhet":"সিলেট","Dhaka":"ঢাকা","Rangpur":"রংপুর","Mymensingh":"ময়মনসিংহ","Cumilla":"কুমিল্লা","Feni":"ফেনী","Brahmanbaria":"ব্রাহ্মণবাড়িয়া","Rangamati":"রাঙ্গামাটি","Noakhali":"নোয়াখালী","Chandpur":"চাঁদপুর","Lakshmipur":"লক্ষ্মীপুর","Coxs Bazar":"কক্সবাজার","Khagrachhari":"খাগড়াছড়ি","Bandarban":"বান্দরবান","Sirajganj":"সিরাজগঞ্জ","Pabna":"পাবনা","Bogura":"বগুড়া","Natore":"নাটোর","Joypurhat":"জয়পুরহাট","Chapainawabganj":"চাঁপাইনবাবগঞ্জ","Naogaon":"নওগাঁ","Jashore":"যশোর","Satkhira":"সাতক্ষীরা","Meherpur":"মেহেরপুর","Narail":"নড়াইল","Chuadanga":"চুয়াডাঙ্গা","Kushtia":"কুষ্টিয়া","Magura":"মাগুরা","Bagerhat":"বাগেরহাট","Jhenaidah":"ঝিনাইদহ","Jhalokati":"ঝালকাঠি","Patuakhali":"পটুয়াখালী","Pirojpur":"পিরোজপুর","Bhola":"ভোলা","Barguna":"বরগুনা","Moulvibazar":"মৌলভীবাজার","Habiganj":"হবিগঞ্জ","Sunamganj":"সুনামগঞ্জ","Narsingdi":"নরসিংদী","Gazipur":"গাজীপুর","Shariatpur":"শরীয়তপুর","Narayanganj":"নারায়ণগঞ্জ","Tangail":"টাঙ্গাইল","Kishoreganj":"কিশোরগঞ্জ","Manikganj":"মানিকগঞ্জ","Munshiganj":"মুন্সিগঞ্জ","Rajbari":"রাজবাড়ী","Madaripur":"মাদারীপুর","Gopalganj":"গোপালগঞ্জ","Faridpur":"ফরিদপুর","Panchagarh":"পঞ্চগড়","Dinajpur":"দিনাজপুর","Lalmonirhat":"লালমনিরহাট","Nilphamari":"নীলফামারী","Gaibandha":"গাইবান্ধা","Thakurgaon":"ঠাকুরগাঁও","Kurigram":"কুড়িগ্রাম","Sherpur":"শেরপুর","Jamalpur":"জামালপুর","Netrokona":"নেত্রকোণা"};
+const tn = n => lang === 'en' ? n || '' : BN_PLACE[n] || n || '';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 const show = id => $(id).classList.remove('hidden');
 const hide = id => $(id).classList.add('hidden');
@@ -416,7 +445,7 @@ function applyLang() {
 function toggleLang() { lang = lang === 'en' ? 'bn' : 'en'; applyLang(); fillSelects(); render(); }
 function options(el, first, list) {
   const old = el.value;
-  el.innerHTML = `<option value="">${first}</option>` + list.map(x => `<option>${x}</option>`).join('');
+  el.innerHTML = `<option value="">${first}</option>` + list.map(x => `<option value="${x}">${tn(x)}</option>`).join('');
   el.value = old;
 }
 function fillSelects() {
@@ -436,7 +465,7 @@ function fillUpazilas(p) {
   el.value = old;
 }
 const upzName = d => d.upazila && d.upazila !== 'Other' ? tx((UPZ[d.district] || '').split(';').find(x => x.startsWith(d.upazila + '|')) || d.upazila + '|' + d.upazila) : '';
-const place = d => [d.area, upzName(d), d.district].filter(Boolean).join(', ');
+const place = d => [d.area, upzName(d), tn(d.district)].filter(Boolean).join(', ');
 const PASS_RULES = [[v => v.length >= 8, '8+ characters|কমপক্ষে 8 অক্ষর'], [v => /[a-z]/.test(v), 'A small letter (abc)|ছোট হাতের অক্ষর (abc)'],
   [v => /[A-Z]/.test(v), 'A capital letter (ABC)|বড় হাতের অক্ষর (ABC)'], [v => /[0-9]/.test(v), 'A number (123)|সংখ্যা (123)'], [v => /[^A-Za-z0-9]/.test(v), 'A symbol (#@*)|চিহ্ন (#@*)']];
 const strongPass = v => PASS_RULES.every(r => r[0](v));
@@ -480,13 +509,7 @@ const avatar = (d, size = 3) => hasPhoto(d)
   : `<span style="width:${size}rem;height:${size}rem;border-radius:50%;background:#f1f5f9;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800">${esc((d.name || '?')[0])}</span>`;
 // ছবি ছোট করে (240x240) সেভ করা হয়, যাতে জায়গা কম লাগে
 async function readPhoto(id) {
-  const file = $(id).files[0]; if (!file) return '';
-  try {
-    const img = await createImageBitmap(file), side = Math.min(img.width, img.height);
-    const c = document.createElement('canvas'); c.width = c.height = 240;
-    c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 240, 240);
-    return c.toDataURL('image/jpeg', 0.8);
-  } catch { toast(tx('This photo could not be opened|এই ছবিটি খোলা যায়নি'), false); return null; }
+  return $(id).files[0] ? cropped[id] || '' : '';
 }
 async function setPhoto(p_phone, p_code, p_photo) {
   const r = await call('set_photo', { p_phone, p_code, p_photo });
@@ -510,7 +533,7 @@ async function register(e) {
     division:v('j-div'), district:v('j-dist'), upazila:v('j-upz'), area:v('j-area'), donations:+v('j-count'), last_donation:v('j-last') || null,
     code:$('j-code').value, member:isMemberForm(), ...pay };
   const photo = await readPhoto('j-photo'); if (photo === null) return;
-  if (await act('register_donor', { p })) { if (photo) await setPhoto(phone, p.code, photo); e.target.reset(); memberFields(); fillSelects(); $('j-code-rules').innerHTML = ''; }
+  if (await act('register_donor', { p })) { if (photo) await setPhoto(phone, p.code, photo); e.target.reset(); memberFields(); fillSelects(); $('j-code-rules').innerHTML = ''; $('j-photo-prev')?.remove(); }
 }
 function myAuth() {
   const p_phone = normPhone($('m-phone').value), p_code = $('m-code').value;
@@ -539,7 +562,7 @@ async function saveAvailability(e) {
   if (await act('set_availability', { ...a, p_available: $('av-on').checked, p_days, p_from, p_to })) await loadMe();
 }
 function logoutMe() {
-  $('m-code').value = ''; $('edit-form').reset(); hide('me-box'); show('login-box');
+  $('m-code').value = ''; $('edit-form').reset(); $('e-photo-prev')?.remove(); hide('me-box'); show('login-box');
 }
 async function saveMe(e) {
   e.preventDefault();
@@ -554,7 +577,7 @@ async function saveMe(e) {
   if (await act('save_me', { ...a, p })) {
     $('m-phone').value = phone;
     if (photo) await setPhoto(phone, a.p_code, photo);
-    $('e-photo').value = ''; await loadMe();
+    $('e-photo').value = ''; $('e-photo-prev')?.remove(); await loadMe();
   }
 }
 async function donatedToday() {
@@ -572,8 +595,9 @@ async function addRequest(e) {
   e.preventDefault();
   const v = id => $(id).value.trim(), phone = normPhone(v('r-phone'));
   if (!phone) return toast(tx('Invalid phone number|ফোন নম্বর সঠিক নয়'), false);
-  const p = { blood:v('r-blood'), units:+v('r-units'), division:v('r-div'), district:v('r-dist'), hospital:v('r-hospital'), phone, urgency:v('r-urgency'), note:v('r-note'), code:$('r-code').value };
-  if (await act('add_request', { p })) { e.target.reset(); hide('req-modal'); }
+  if (v('r-date') < today()) return toast(tx('Date cannot be in the past|আগের তারিখ দেওয়া যাবে না'), false);
+  const p = { problem:v('r-problem'), hb:v('r-hb'), need_date:v('r-date'), need_time:v('r-time').slice(0, 5), blood:v('r-blood'), units:+v('r-units'), division:v('r-div'), district:v('r-dist'), hospital:v('r-hospital'), phone, urgency:v('r-urgency'), note:v('r-note'), code:$('r-code').value };
+  if (await act('add_request', { p })) { e.target.reset(); fillSelects(); hide('req-modal'); alert(tx("Request posted. Once you get blood, please close it with 'Blood found'.|আবেদন জমা হয়েছে। রক্ত পেলে মনে করে 'রক্ত পাওয়া গেছে' চেপে আবেদনটি বন্ধ করবেন।")); }
 }
 async function closeRequest(id) {
   const code = prompt(tx('Enter the password used for this request|আবেদনের সময় দেওয়া পাসওয়ার্ড লিখুন'));
@@ -657,10 +681,12 @@ function render() {
   const gave = donors.filter(times).length;
   $('given').textContent = tx(`${gave} donors have given blood so far|এই পর্যন্ত ${gave} জন রক্তদাতা রক্ত দিয়েছেন`);
   $('req-list').innerHTML = requests.map(r => {
-    const msg = encodeURIComponent(`URGENT BLOOD: ${r.blood} (${r.units} bag) at ${r.hospital}, ${r.district}. Contact: ${r.phone}`);
-    return `<div class="card grid gap-2"><p><span class="btn red">${esc(r.blood)} • ${+r.units} Bag</span> <b class="text-xs text-red-700">${esc(r.urgency)}</b></p>
-      <b>${esc(r.hospital)}</b><p class="text-xs text-slate-500">${esc(r.district)} • ${esc(r.phone)}</p>${r.note ? `<p class="text-sm">${esc(r.note)}</p>` : ''}
+    const msg = encodeURIComponent(requestText(r));
+    return `<div class="card grid gap-2"><p><span class="btn red">${esc(r.blood)} • ${+r.units} ${tx('Bag|ব্যাগ')}</span> <b class="text-xs text-red-700">${tx({Critical:'Critical|অতি জরুরি',Urgent:'Urgent|জরুরি',Scheduled:'Scheduled|পূর্বনির্ধারিত'}[r.urgency] || 'Urgent|জরুরি')}</b></p>
+      <p class="text-sm" style="white-space:pre-line">${esc(requestText(r))}</p>
+      <p class="text-xs text-slate-500">${esc(tn(r.district))}</p>${r.note ? `<p class="text-sm">${esc(r.note)}</p>` : ''}
       <div class="flex gap-2 flex-wrap"><a class="btn dark" href="tel:${esc(r.phone)}">Call</a><a class="btn soft" target="_blank" rel="noopener" href="https://wa.me/?text=${msg}">WhatsApp</a>
+      <button class="btn soft" onclick="copyRequest('${r.id}')">${tx('Copy|কপি')}</button>
       <button class="btn soft" onclick="closeRequest('${r.id}')">${tx('Blood found|রক্ত পাওয়া গেছে')}</button></div></div>`;
   }).join('') || `<p class="text-slate-500">${tx('No active requests.|এখন কোনো আবেদন নেই।')}</p>`;
   $('leaders').innerHTML = donors.filter(d => d.donations > 0).sort((a,b) => b.donations - a.donations).slice(0,5)
@@ -893,6 +919,56 @@ function serviceAdmin() {
       <div class="flex gap-2"><button class="btn dark" onclick="svEdit='${x.id}';drawAdmin();$('sv-name').scrollIntoView({block:'center'})">Edit</button><button class="btn soft" onclick="deleteService('${x.id}')">Delete</button></div></div>`).join('');
 }
 
+const requestText = r => [['💁রোগীর সমস্যাঃ-', r.problem], ['🔴রক্তের গ্রুপঃ-', r.blood], ['💉রক্তের পরিমাণঃ-', `${+r.units} ব্যাগ`], ['🩸হিমোগ্লোবিনঃ-', r.hb],
+  ['🗓তারিখঃ-', dmy(r.need_date)], ['⌚রক্তদানের সময়ঃ-', r.need_time && clock(r.need_time)], ['🏥রক্তদানের স্থানঃ-', r.hospital], ['☎যোগাযোগঃ-', r.phone]].map(([l, v]) => `${l} ${v || ''}`).join('\n');
+async function copyRequest(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  try { await navigator.clipboard.writeText(requestText(r)); toast(tx('Copied|কপি হয়েছে')); }
+  catch { prompt(tx('Copy this text|লেখাটি কপি করুন'), requestText(r)); }
+}
+
+/* ---------- ছবি হাতে crop ---------- */
+const cropped = {};
+let crop = null;
+document.addEventListener('change', async e => {
+  const el = e.target;
+  if (!['j-photo', 'e-photo', 's-photo'].includes(el.id)) return;
+  delete cropped[el.id]; $(el.id + '-prev')?.remove();
+  if (!el.files[0]) return;
+  try {
+    const img = await createImageBitmap(el.files[0]), c = $('crop-canvas'), base = c.width / Math.min(img.width, img.height);
+    crop = { img, base, el, x: (c.width - img.width * base) / 2, y: Math.min(0, (c.height - img.height * base) / 4), zoom: 1 };
+    $('crop-zoom').value = 1; drawCrop(); show('crop-modal');
+  } catch { el.value = ''; toast(tx('This photo could not be opened|এই ছবিটি খোলা যায়নি'), false); }
+});
+function drawCrop() {
+  const c = $('crop-canvas'), k = crop.base * crop.zoom;
+  crop.x = Math.min(0, Math.max(c.width - crop.img.width * k, crop.x));
+  crop.y = Math.min(0, Math.max(c.height - crop.img.height * k, crop.y));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(crop.img, crop.x, crop.y, crop.img.width * k, crop.img.height * k);
+}
+function zoomCrop(z) {   // মাঝখান ঠিক রেখে zoom
+  const half = $('crop-canvas').width / 2, f = z / crop.zoom;
+  crop.x = half - (half - crop.x) * f; crop.y = half - (half - crop.y) * f; crop.zoom = z; drawCrop();
+}
+function dragCrop(e) {
+  if (!crop || !crop.last) return;
+  const c = $('crop-canvas'), r = c.width / c.clientWidth;
+  crop.x += (e.clientX - crop.last[0]) * r; crop.y += (e.clientY - crop.last[1]) * r;
+  crop.last = [e.clientX, e.clientY]; drawCrop();
+}
+function endCrop(ok) {
+  const el = crop.el;
+  if (ok) {
+    const out = document.createElement('canvas'); out.width = out.height = 240;
+    out.getContext('2d').drawImage($('crop-canvas'), 0, 0, 240, 240);
+    cropped[el.id] = out.toDataURL('image/jpeg', 0.8);
+    el.insertAdjacentHTML('afterend', `<img id="${el.id}-prev" src="${cropped[el.id]}" alt="" style="width:6rem;height:6rem;border-radius:50%;object-fit:cover;margin-top:.5rem">`);
+  } else el.value = '';
+  crop = null; hide('crop-modal');
+}
+
 /* ---------- অ্যাডমিন ---------- */
 let role = null;
 async function openAdmin() {
@@ -940,7 +1016,7 @@ function drawAdmin() {
   const donor = x => row(`${hasPhoto(x) ? avatar(x) : ''}<b>${esc(x.name)}</b> (${esc(x.blood)}) ${x.available === false ? '• <b class="text-red-600">Available না</b> ' : ''}• ${x.status === 'verified' ? '✅ Verified' : x.status === 'pending' ? '⏳ Pending' : 'Unverified'}<br>
       <a class="underline" href="tel:${esc(x.phone)}">${esc(x.phone)}</a> • ${esc(place(x))}${details(x)}`,
     (x.status === 'pending' && role !== 'admin' ? `<button class="btn red" onclick="adminAct('verify','donors','${x.id}')">Verify</button>` : '') +
-    (role === 'admin' ? `<button class="btn ${x.status === 'verified' ? 'soft' : 'red'}" onclick="setVerified('${x.id}', ${x.status !== 'verified'})">${x.status === 'verified' ? 'Unverify' : 'Verify'}</button>` : '') + (hasPhoto(x) ? `<button class="btn soft" onclick="adminAct('nophoto','donors','${x.id}')">ছবি মুছুন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="givePost('${x.id}')">পদ দিন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="resetPass('${x.id}')">Password reset</button>` : '') + del('donors', x.id));
+    (role === 'admin' ? `<button class="btn ${x.status === 'verified' ? 'soft' : 'red'}" onclick="${x.status === 'verified' ? `setVerified('${x.id}', false)` : `openVerify('${x.id}')`}">${x.status === 'verified' ? 'Unverify' : 'Verify'}</button>` : '') + (hasPhoto(x) ? `<button class="btn soft" onclick="adminAct('nophoto','donors','${x.id}')">ছবি মুছুন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="givePost('${x.id}')">পদ দিন</button>` : '') + (role === 'admin' ? `<button class="btn soft" onclick="resetPass('${x.id}')">Password reset</button>` : '') + del('donors', x.id));
   const none = '<p class="text-xs text-slate-500">কিছু নেই</p>';
   const views = {
     home: () => `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">` + [['মোট রক্তদাতা', d.length], ['ভেরিফাইড সদস্য', members.length], ['Verify বাকি', pending.length], ['চলমান আবেদন', requests.length], ['মতামত', f.length]]
@@ -957,7 +1033,7 @@ function drawAdmin() {
         <select id="s-gender" class="inp" required><option value="">লিঙ্গ *</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select>
         <label class="text-xs font-bold">জন্ম তারিখ (বয়স 18-60) *<input id="s-born" type="date" min="${yearsAgo(61)}" max="${yearsAgo(18)}" class="inp" required></label>
         <input id="s-weight" type="number" min="50" max="200" class="inp" required placeholder="ওজন কেজি (50+) *">
-        <select id="s-div" class="inp" required onchange="fillDistricts('s')"><option value="">বিভাগ *</option>${Object.keys(LOC).map(x => `<option>${x}</option>`).join('')}</select>
+        <select id="s-div" class="inp" required onchange="fillDistricts('s')"><option value="">বিভাগ *</option>${Object.keys(LOC).map(x => `<option value="${x}">${tn(x)}</option>`).join('')}</select>
         <select id="s-dist" class="inp" required onchange="fillUpazilas('s')"><option value="">জেলা *</option></select>
         <select id="s-upz" class="inp" required><option value="">উপজেলা *</option></select>
         <input id="s-area" class="inp" required maxlength="80" placeholder="এলাকা / গ্রাম *">
@@ -1082,9 +1158,26 @@ async function downloadPdf(withNid) {
 
 function details(x) {
   const rows = [['লিঙ্গ', x.gender === 'female' ? 'মহিলা' : 'পুরুষ'], ['জন্ম তারিখ', dmy(x.birth_date)], ['বয়স', ageOf(x.birth_date) ?? x.age], ['ওজন', x.weight && x.weight + ' kg'],
-    ['বিভাগ', x.division], ['জেলা', x.district], ['উপজেলা', upzName(x) || (x.upazila === 'Other' ? 'অন্যান্য' : '')], ['এলাকা', x.area], ['মোট রক্তদান', x.donations], ['শেষ রক্তদান', dmy(x.last_donation)],
+    ['বিভাগ', tn(x.division)], ['জেলা', tn(x.district)], ['উপজেলা', upzName(x) || (x.upazila === 'Other' ? 'অন্যান্য' : '')], ['এলাকা', x.area], ['মোট রক্তদান', x.donations], ['শেষ রক্তদান', dmy(x.last_donation)],
     ['Available', x.available === false ? 'না' : 'হ্যাঁ'], ['সময়', x.time_from && x.time_from + ' - ' + x.time_to], ['NID', x.nid], ['Payment', x.method], ['TrxID', x.trx]];
   return `<details class="mt-1"><summary class="font-bold cursor-pointer text-red-600">সব তথ্য দেখুন</summary><div class="mt-1">${rows.map(([l, v]) => `<p><b>${l}:</b> ${esc(v === 0 ? 0 : v || '—')}</p>`).join('')}</div></details>`;
+}
+let verifyId = null;
+function openVerify(id) {
+  const x = data.d.find(d => d.id === id); if (!x) return;
+  verifyId = id; $('v-name').textContent = `${x.name} (${x.phone})`;
+  $('v-nid').value = x.nid || ''; $('v-method').value = x.method || ''; $('v-trx').value = x.trx || '';
+  $('v-trx-wrap').classList.toggle('hidden', x.method === 'Cash'); show('verify-modal');
+}
+async function submitVerify(e) {
+  e.preventDefault();
+  const digits = v => v.trim().replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+  const nid = digits($('v-nid').value), method = $('v-method').value, trx = method === 'Cash' ? '' : $('v-trx').value.trim().toUpperCase();
+  if (!/^([0-9]{10}|[0-9]{13}|[0-9]{17})$/.test(nid)) return toast('NID 10, 13 বা 17 সংখ্যার হতে হবে', false);
+  if (method !== 'Cash' && trx.length < 6) return toast('TrxID দিন', false);
+  if (sb) { if (!await act('staff_verify', { p_id: verifyId, p_nid: nid, p_method: method, p_trx: trx })) return; }
+  else { const s = local.read(); Object.assign(s.d.find(x => x.id === verifyId), { nid, method, trx, status: 'verified' }); localStorage.setItem('ubdg_v4', JSON.stringify(s)); toast(tx(MSG.ok)); }
+  hide('verify-modal'); await renderAdmin(); await load();
 }
 async function setVerified(id, on) {
   if (!confirm(on ? 'এই প্রোফাইল Verified করবেন?' : 'Verified তুলে নেবেন?')) return;
@@ -1185,7 +1278,7 @@ addEventListener('scroll', markNav, { passive: true });
   if (!sb) show('setup-banner');
   $('member-fields').innerHTML = payFields('j');
   $('upgrade-fields').innerHTML = payFields('u');
-  $('j-last').max = today(); $('j-born').min = yearsAgo(61); $('j-born').max = yearsAgo(18);
+  $('j-last').max = today(); $('r-date').min = today(); $('r-date').max = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10); $('j-born').min = yearsAgo(61); $('j-born').max = yearsAgo(18);
   applyLang(); fillSelects(); await load(); markNav();
   const m = new URLSearchParams(location.search).get('member');
   if (m) donors.some(d => d.id === m && d.is_member) ? openCard(m) : toast(tx('Not a verified member|এটি ভেরিফাইড সদস্য নয়'), false);
