@@ -98,12 +98,15 @@ section[id]{scroll-margin-top:4.5rem}
 </header>
 
 <section id="home" class="bg-gradient-to-b from-red-50 to-slate-50 py-12 px-4 text-center">
+  <div class="max-w-xl mx-auto grid sm:grid-cols-2 gap-2 mb-8" style="margin-top:-1.5rem">
+    <button type="button" class="btn red" onclick="joinAs('donor')" data-t="Join as a blood donor|রক্তদাতা হিসেবে যোগ দিন"></button>
+    <button type="button" class="btn dark" onclick="joinAs('member')" data-t="Join as a group member|গ্রুপের সদস্য হিসেবে যোগ দিন"></button>
+  </div>
   <h1 class="text-4xl font-extrabold" data-t="Give Blood, Save a Life|রক্ত দিন, জীবন বাঁচান"></h1>
   <p class="mt-2 text-xl font-bold text-slate-700">“এক ফোঁটা রক্ত, একটি নতুন জীবন”</p>
   <p class="mt-3 text-slate-600" data-t="Voluntary blood donors from Anowara and Karnaphuli, Chattogram. Est. 2020|আনোয়ারা ও কর্ণফুলী, চট্টগ্রামের স্বেচ্ছায় রক্তদাতাদের সংগঠন। স্থাপিত: 2020"></p>
   <div class="mt-6 flex justify-center gap-3 flex-wrap">
     <a href="#find" class="btn red" data-t="Find a Donor|রক্তদাতা খুঁজুন"></a>
-    <a href="#join" class="btn dark" data-t="Join Free|ফ্রি যোগ দিন"></a>
   </div>
   <div id="stats" class="max-w-3xl mx-auto mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
 </section>
@@ -139,9 +142,9 @@ section[id]{scroll-margin-top:4.5rem}
   <h2 class="text-2xl font-extrabold mb-4" data-t="Join Us|আমাদের সাথে যোগ দিন"></h2>
   <form id="join-form" class="card grid gap-3" onsubmit="register(event)">
     <div class="grid sm:grid-cols-2 gap-3 text-sm">
-      <label class="card cursor-pointer"><input type="radio" name="type" value="donor" required onclick="pickType(this)"> <b data-t="Blood Donor (Free)|রক্তদাতা (ফ্রি)"></b>
+      <label class="card cursor-pointer"><input type="radio" name="type" value="donor" required onclick="pickType(this)"> <b data-t="Join as a blood donor|রক্তদাতা হিসেবে যোগ দিন"></b>
         <p class="text-xs text-slate-500 mt-1" data-t="Only donate blood. No fee, no verified tick.|শুধু রক্ত দেবেন। কোনো ফি নেই, ভেরিফাইড টিক থাকবে না।"></p></label>
-      <label class="card cursor-pointer"><input type="radio" name="type" value="member" onclick="pickType(this)"> <b data-t="Verified Member|ভেরিফাইড সদস্য"></b>
+      <label class="card cursor-pointer"><input type="radio" name="type" value="member" onclick="pickType(this)"> <b data-t="Join as a group member|গ্রুপের সদস্য হিসেবে যোগ দিন"></b>
         <p class="text-xs text-slate-500 mt-1" data-t="Join group work, help manage blood, get a verified tick.|গ্রুপের সব কার্যক্রমে থাকবেন, রক্ত ম্যানেজ করবেন, ভেরিফাইড টিক পাবেন।"></p></label>
     </div>
     <div id="join-fields" class="hidden grid gap-3">
@@ -550,6 +553,11 @@ let picked = null;
 function pickType(el) {
   if (picked === el.value) { el.checked = false; picked = null; } else picked = el.value;
   memberFields();
+}
+// উপরের বোতামে চাপ দিলে সেই ধরনের ফর্ম খুলবে
+function joinAs(type) {
+  document.querySelector(`#join-form input[name="type"][value="${type}"]`).checked = true;
+  picked = type; memberFields(); $('join').scrollIntoView();
 }
 function memberFields() {
   if (!joinType()) picked = null;
