@@ -170,7 +170,7 @@ section[id]{scroll-margin-top:4.5rem}
       <select id="j-upz" class="inp" required></select>
       <input id="j-area" class="inp" required maxlength="80" data-ph="Area / village *|এলাকা / গ্রাম *">
       <input id="j-count" type="number" min="0" max="100" class="inp" data-ph="Past donations|আগে কতবার দিয়েছেন">
-      <label class="text-xs font-bold"><span data-t="Last donation date|শেষ রক্তদানের তারিখ"></span><input id="j-last" type="date" class="inp"></label>
+      <label class="hidden text-xs font-bold"><span data-t="Last donation date|শেষ রক্তদানের তারিখ"></span><input id="j-last" type="date" class="inp"></label>
       <label class="text-xs font-bold"><span data-t="Password *|পাসওয়ার্ড *"></span><input id="j-code" type="password" minlength="8" class="inp" required oninput="passCheck(this)">
         <span id="j-code-rules" class="grid mt-1"></span><span class="block text-slate-500" data-t="Example style: Rokto@2026 (make your own)|উদাহরণ: Rokto@2026 (নিজের মতো বানান)"></span></label>
     </div>
@@ -223,7 +223,7 @@ section[id]{scroll-margin-top:4.5rem}
         <label><span data-t="Upazila|উপজেলা"></span><select id="e-upz" class="inp" required></select></label>
         <label><span data-t="Area / village|এলাকা / গ্রাম"></span><input id="e-area" class="inp" required maxlength="80"></label>
         <label><span data-t="Total donations|মোট রক্তদান"></span><input id="e-count" type="number" min="0" max="100" class="inp"></label>
-        <label><span data-t="Last donation date|শেষ রক্তদানের তারিখ"></span><input id="e-last" type="date" class="inp"></label>
+        <label class="hidden"><span data-t="Last donation date|শেষ রক্তদানের তারিখ"></span><input id="e-last" type="date" class="inp"></label>
       </div>
       <button class="btn red" data-t="Save changes|পরিবর্তন সেভ করুন"></button>
     </form>
@@ -581,6 +581,14 @@ function joinAs(type) {
   document.querySelector(`#join-form input[name="type"][value="${type}"]`).checked = true;
   picked = type; memberFields(); $('join').scrollIntoView();
 }
+// রক্তদান ০ বা খালি হলে তারিখের ঘর থাকবে না, আগের তারিখও মুছে যাবে
+function syncLast(prefix) {
+  const date = $(prefix + '-last'), gave = +$(prefix + '-count').value >= 1;
+  date.closest('label').classList.toggle('hidden', !gave);
+  if (!gave) date.value = '';
+}
+document.addEventListener('input', e => { const m = /^([jes])-count$/.exec(e.target.id); if (m) syncLast(m[1]); });
+document.addEventListener('reset', e => { if (e.target.id === 'join-form') setTimeout(() => syncLast('j')); });
 function memberFields() {
   if (!joinType()) picked = null;
   $('join-fields').classList.toggle('hidden', !joinType());
@@ -635,7 +643,7 @@ async function loadMe() {
   $('typing-box').classList.toggle('hidden', d.status !== 'verified'); $('up-box').classList.toggle('hidden', d.status === 'verified'); $('up-wait').classList.toggle('hidden', d.status !== 'pending'); $('up-btn').classList.toggle('hidden', d.status === 'pending'); hide('up-form');
   $('av-on').checked = d.available !== false; $('av-from').value = d.time_from || ''; $('av-to').value = d.time_to || '';
   $('av-days').innerHTML = DAYS.map((n, i) => `<label><input type="checkbox" value="${i}" ${availDays(d).includes(i) ? 'checked' : ''}> ${tx(n)}</label>`).join('');
-  $('e-last').max = today(); $('e-avatar').innerHTML = avatar(d, 4); $('me-donations').innerHTML = postBadge(donors.find(x => x.id === d.id) || {}) + donationBox(d); hide('login-box'); show('me-box');
+  syncLast('e'); $('e-last').max = today(); $('e-avatar').innerHTML = avatar(d, 4); $('me-donations').innerHTML = postBadge(donors.find(x => x.id === d.id) || {}) + donationBox(d); hide('login-box'); show('me-box');
   if (d.status === 'verified') { drawDash(d); if ($('me-box').parentElement !== $('md-slot')) { $('md-slot').appendChild($('me-box')); goDash('home'); showDash(); } }
   else closeDash();
 }
@@ -1189,7 +1197,7 @@ function drawAdmin() {
         <select id="s-upz" class="inp" required><option value="">উপজেলা *</option></select>
         <input id="s-area" class="inp" required maxlength="80" placeholder="এলাকা / গ্রাম *">
         <input id="s-count" type="number" min="0" max="100" class="inp" placeholder="আগে কতবার দিয়েছেন">
-        <label class="text-xs font-bold">শেষ রক্তদানের তারিখ<input id="s-last" type="date" max="${today()}" class="inp"></label>
+        <label class="hidden text-xs font-bold">শেষ রক্তদানের তারিখ<input id="s-last" type="date" max="${today()}" class="inp"></label>
         <label class="text-xs font-bold">Password *<input id="s-code" class="inp" required minlength="8" oninput="passCheck(this)"><span id="s-code-rules" class="grid mt-1"></span></label>
       </div>
       <label class="text-xs font-bold">প্রোফাইল ছবি (ঐচ্ছিক)<input id="s-photo" type="file" accept="image/*" class="inp"></label>
