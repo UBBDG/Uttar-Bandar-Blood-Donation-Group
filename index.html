@@ -51,6 +51,13 @@ body.me-on{overflow:hidden}
 #md-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.55rem 0;font-size:.7rem;font-weight:700;color:#334155}
 #md-nav button i{font-size:1.15rem}
 #md-nav button.on{color:#dc2626}
+/* আলাদা পর্দা: লগইন ও রেজিস্ট্রেশন */
+body.page-on{overflow:hidden}
+.page{position:fixed;inset:0;z-index:48;background:#f8fafc;display:flex;flex-direction:column}
+.page.hidden{display:none}
+.page-top{padding:.6rem 1rem;background:#fff;border-bottom:1px solid #e2e8f0}
+.page-body{flex:1;overflow-y:auto;padding:1rem;width:100%;max-width:36rem;margin:0 auto}
+#join-form[data-step="1"] :is(.j-s2,.j-s3,#j-prev),#join-form[data-step="2"] :is(.j-s1,.j-s3),#join-form[data-step="3"] :is(.j-s1,.j-s2,#j-next){display:none!important}
 @media print{body *{visibility:hidden}#card-modal,#card-modal *{visibility:visible}.no-print{display:none!important}}
 section[id]{scroll-margin-top:4.5rem}
 #bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:.68rem;font-weight:700;color:#64748b;padding:.4rem 0 calc(.4rem + env(safe-area-inset-bottom))}
@@ -77,7 +84,7 @@ section[id]{scroll-margin-top:4.5rem}
 <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
   <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
     <a href="#home" class="font-extrabold text-sm sm:text-base min-w-0">
-      <span class="logo align-middle mr-2" style="width:2.5rem;height:2.5rem" role="img" aria-label="UBDG logo"></span><span data-t="Uttar Bandar BDG|উত্তর বন্দর ব্লাড গ্রুপ"></span>
+      <span class="logo align-middle mr-2" style="width:2.5rem;height:2.5rem" role="img" aria-label="UBDG logo"></span><span data-t="U. B. Blood Donation Group|উ: ব: ব্লাড ডোনেশন গ্রুপ"></span>
     </a>
     <nav class="hidden lg:flex gap-5 text-sm font-semibold text-slate-600">
       <a href="#find" data-t="Find Donor|রক্তদাতা খুঁজুন"></a>
@@ -87,10 +94,12 @@ section[id]{scroll-margin-top:4.5rem}
       <a href="#emergency" data-t="Emergency services|জরুরি সেবা"></a>
     <a href="#tips" data-t="Health tips|স্বাস্থ্য টিপস"></a>
     <a href="#help" data-t="Help|সহায়তা"></a>
+      <button type="button" class="font-semibold" onclick="openLogin('member')" data-t="Verified member login|ভেরিফাইড সদস্য লগইন"></button>
       <button type="button" class="font-semibold" onclick="openAdmin()">Admin / Moderator</button>
     </nav>
     <div class="flex gap-2 shrink-0">
-      <button class="btn soft" onclick="toggleLang()" data-t="বাংলা|English"></button>
+      <button class="btn soft" style="padding:.3rem .45rem;font-size:.7rem;align-self:center" onclick="toggleLang()" data-t="বাং|EN" aria-label="Language"></button>
+      <button type="button" class="btn dark" style="padding-left:.65rem;padding-right:.65rem" onclick="openLogin('member')" aria-label="Login"><i class="fa-solid fa-user"></i> <span class="hidden sm:inline" data-t="Login|লগইন"></span></button>
       <button class="btn red" onclick="show('req-modal')" data-t="Emergency|জরুরি"></button>
       <button class="btn soft lg:!hidden" onclick="$('menu').classList.toggle('hidden')" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
     </div>
@@ -103,6 +112,7 @@ section[id]{scroll-margin-top:4.5rem}
     <a class="p-2" href="#emergency" data-t="Emergency services|জরুরি সেবা"></a>
     <a class="p-2" href="#tips" data-t="Health tips|স্বাস্থ্য টিপস"></a>
     <a class="p-2" href="#help" data-t="Help|সহায়তা"></a>
+    <button type="button" class="p-2 text-left font-semibold" onclick="openLogin('member')"><i class="fa-solid fa-circle-check"></i> <span data-t="Verified member login|ভেরিফাইড সদস্য লগইন"></span></button>
     <button type="button" class="p-2 text-left font-semibold" onclick="openAdmin()"><i class="fa-solid fa-user-shield"></i> Admin / Moderator</button>
   </div>
 </header>
@@ -150,49 +160,16 @@ section[id]{scroll-margin-top:4.5rem}
 
 <section id="join" class="max-w-3xl mx-auto px-4 py-12">
   <h2 class="text-2xl font-extrabold mb-4" data-t="Join Us|আমাদের সাথে যোগ দিন"></h2>
-  <form id="join-form" class="card grid gap-3" onsubmit="register(event)">
-    <div class="grid sm:grid-cols-2 gap-3 text-sm">
-      <label class="card cursor-pointer"><input type="radio" name="type" value="donor" required onclick="pickType(this)"> <b data-t="Join as a blood donor|রক্তদাতা হিসেবে যোগ দিন"></b>
-        <p class="text-xs text-slate-500 mt-1" data-t="Only donate blood. No fee, no verified tick.|শুধু রক্ত দেবেন। কোনো ফি নেই, ভেরিফাইড টিক থাকবে না।"></p></label>
-      <label class="card cursor-pointer"><input type="radio" name="type" value="member" onclick="pickType(this)"> <b data-t="Join as a group member|গ্রুপের সদস্য হিসেবে যোগ দিন"></b>
-        <p class="text-xs text-slate-500 mt-1" data-t="Join group work, help manage blood, get a verified tick.|গ্রুপের সব কার্যক্রমে থাকবেন, রক্ত ম্যানেজ করবেন, ভেরিফাইড টিক পাবেন।"></p></label>
-    </div>
-    <div id="join-fields" class="hidden grid gap-3">
-    <div class="grid sm:grid-cols-2 gap-3">
-      <input id="j-name" class="inp" required maxlength="60" data-ph="Full name *|পুরো নাম *">
-      <select id="j-blood" class="inp bg" required></select>
-      <input id="j-phone" type="tel" class="inp" required data-ph="Phone 01XXXXXXXXX *|মোবাইল 01XXXXXXXXX *">
-      <select id="j-gender" class="inp" required><option value="" data-t="Gender *|লিঙ্গ *"></option><option value="male" data-t="Male|পুরুষ"></option><option value="female" data-t="Female|মহিলা"></option></select>
-      <label class="text-xs font-bold"><span data-t="Date of birth (age 18-60) *|জন্ম তারিখ (বয়স 18-60) *"></span><input id="j-born" type="date" class="inp" required></label>
-      <input id="j-weight" type="number" min="50" max="200" class="inp" required data-ph="Weight kg (50+) *|ওজন কেজি (50+) *">
-      <select id="j-div" class="inp div" required onchange="fillDistricts('j')"></select>
-      <select id="j-dist" class="inp" required onchange="fillUpazilas('j')"></select>
-      <select id="j-upz" class="inp" required></select>
-      <input id="j-area" class="inp" required maxlength="80" data-ph="Area / village *|এলাকা / গ্রাম *">
-      <input id="j-count" type="number" min="0" max="100" class="inp" data-ph="Past donations|আগে কতবার দিয়েছেন">
-      <label class="hidden text-xs font-bold"><span data-t="Last donation date|শেষ রক্তদানের তারিখ"></span><input id="j-last" type="date" class="inp"></label>
-      <label class="text-xs font-bold"><span data-t="Password *|পাসওয়ার্ড *"></span><input id="j-code" type="password" minlength="8" class="inp" required oninput="passCheck(this)">
-        <span id="j-code-rules" class="grid mt-1"></span><span class="block text-slate-500" data-t="Example style: Rokto@2026 (make your own)|উদাহরণ: Rokto@2026 (নিজের মতো বানান)"></span></label>
-    </div>
-    <label class="text-xs font-bold"><span data-t="Profile photo (optional, visible to everyone)|প্রোফাইল ছবি (ঐচ্ছিক, সবাই দেখতে পাবে)"></span><input id="j-photo" type="file" accept="image/*" class="inp"></label>
-    <p class="text-xs text-slate-500" data-t="Remember this password. You need it to log in.|পাসওয়ার্ডটি মনে রাখুন। লগইন করতে লাগবে।"></p>
-    <div id="member-fields" class="hidden grid gap-3 bg-red-50 rounded-2xl p-4"></div>
-    <label class="text-xs"><input type="checkbox" required> <span data-t="I agree that my name, area and phone number can be shown to people who need blood.|রক্তের প্রয়োজনে আমার নাম, এলাকা ও ফোন নম্বর দেখানো যাবে, এতে আমি রাজি।"></span></label>
-    <button class="btn red" data-t="Register|রেজিস্ট্রেশন করুন"></button>
-    </div>
-  </form>
+  <div class="grid sm:grid-cols-2 gap-3">
+    <button type="button" class="btn red" onclick="joinAs('donor')" data-t="Join as a blood donor|রক্তদাতা হিসেবে যোগ দিন"></button>
+    <button type="button" class="btn dark" onclick="joinAs('member')" data-t="Join as a group member|গ্রুপের সদস্য হিসেবে যোগ দিন"></button>
+  </div>
 </section>
 
 <section id="my" class="max-w-3xl mx-auto px-4 py-12">
   <h2 class="text-2xl font-extrabold mb-4" data-t="My Profile|আমার প্রোফাইল"></h2>
   <div class="card grid gap-3">
-    <div id="login-box" class="grid gap-3">
-      <div class="grid sm:grid-cols-2 gap-3">
-        <input id="m-phone" type="tel" class="inp" data-ph="Your phone|আপনার মোবাইল">
-        <input id="m-code" type="password" class="inp" data-ph="Password|পাসওয়ার্ড">
-      </div>
-      <button class="btn dark" onclick="loadMe()" data-t="Login|লগইন"></button>
-    </div>
+    <button id="my-login" type="button" class="btn dark" onclick="openLogin('member')" data-t="Login|লগইন"></button>
     <button id="md-open" type="button" class="hidden btn red" onclick="showDash()" data-t="Open my dashboard|আমার ড্যাশবোর্ড খুলুন"></button>
     <div id="me-box" class="hidden grid gap-3">
       <div id="me-donations" class="mt-home"></div>
@@ -295,7 +272,7 @@ section[id]{scroll-margin-top:4.5rem}
   <a href="#emergency"><i class="fa-solid fa-phone-volume"></i><span data-t="Emergency|জরুরি"></span></a>
   <a href="#find"><span class="big"><i class="fa-solid fa-magnifying-glass"></i></span><span data-t="Search|খুঁজুন"></span></a>
   <a href="#tips"><i class="fa-regular fa-heart"></i><span data-t="Tips|টিপস"></span></a>
-  <a href="#my"><i class="fa-regular fa-user"></i><span data-t="Login|লগইন"></span></a>
+  <a href="#my" onclick="navLogin(event)"><i class="fa-regular fa-user"></i><span data-t="Login|লগইন"></span></a>
 </nav>
 
 <div id="me-dash" class="hidden" data-tab="home">
@@ -310,6 +287,85 @@ section[id]{scroll-margin-top:4.5rem}
   <nav id="md-nav" aria-label="Member"></nav>
 </div>
 <button id="md-back" type="button" class="btn red hidden" style="position:fixed;right:.75rem;bottom:5.5rem;z-index:45;box-shadow:0 4px 14px rgba(0,0,0,.3)" onclick="showDash()"><i class="fa-solid fa-id-card"></i> <span data-t="My dashboard|আমার ড্যাশবোর্ড"></span></button>
+
+<div id="login-page" class="page hidden">
+  <div class="page-top"><button type="button" class="btn soft" onclick="closePage()">← <span data-t="Back|ফিরে যান"></span></button></div>
+  <div class="page-body">
+    <div class="text-center mb-3"><span class="logo" style="width:4rem;height:4rem" role="img" aria-label="UBDG logo"></span>
+      <p class="font-extrabold" data-t="U. B. Blood Donation Group|উ: ব: ব্লাড ডোনেশন গ্রুপ"></p></div>
+    <div class="grid grid-cols-2 gap-2 mb-3">
+      <button id="lt-member" type="button" class="btn" onclick="loginTab('member')" data-t="Member|সদস্য"></button>
+      <button id="lt-staff" type="button" class="btn" onclick="loginTab('staff')">Admin / Moderator</button>
+    </div>
+    <div id="lp-member" class="card grid gap-3">
+    <div id="login-box" class="grid gap-3">
+      <div class="grid sm:grid-cols-2 gap-3">
+        <input id="m-phone" type="tel" class="inp" data-ph="Your phone|আপনার মোবাইল">
+        <input id="m-code" type="password" class="inp" data-ph="Password|পাসওয়ার্ড">
+      </div>
+      <button class="btn dark" onclick="loadMe()" data-t="Login|লগইন"></button>
+    </div>
+      <button id="lp-in" type="button" class="hidden btn red" onclick="goProfile()" data-t="You are logged in. Open profile|আপনি লগইন করা আছেন। প্রোফাইল খুলুন"></button>
+    </div>
+    <div id="lp-staff" class="card grid gap-3">
+    <form id="login" class="grid gap-3" onsubmit="adminLogin(event)" autocomplete="off">
+    <input id="a-email" type="email" class="inp" required placeholder="Email" autocomplete="off">
+    <input id="a-pass" type="password" class="inp" required placeholder="Password" autocomplete="new-password">
+    <button class="btn red">Login</button>
+  </form>
+      <button id="lp-panel" type="button" class="hidden btn red" onclick="openAdmin()" data-t="Open panel|প্যানেল খুলুন"></button>
+    </div>
+    <p class="text-center text-sm mt-3"><span data-t="No account?|অ্যাকাউন্ট নেই?"></span> <button type="button" class="font-extrabold text-red-600" onclick="openPage('join-page')" data-t="Join now|যোগ দিন"></button></p>
+  </div>
+</div>
+<div id="join-page" class="page hidden">
+  <div class="page-top"><button type="button" class="btn soft" onclick="closePage()">← <span data-t="Back|ফিরে যান"></span></button></div>
+  <div class="page-body">
+    <div class="text-center mb-3"><span class="logo" style="width:4rem;height:4rem" role="img" aria-label="UBDG logo"></span>
+      <p class="font-extrabold" data-t="U. B. Blood Donation Group|উ: ব: ব্লাড ডোনেশন গ্রুপ"></p></div>
+    <p class="text-center text-sm font-bold mb-3"><span data-t="Step|ধাপ"></span> <span id="j-stepno">1</span> / 3</p>
+  <form id="join-form" class="card grid gap-3" data-step="1" onsubmit="register(event)">
+    <div class="j-s1 grid sm:grid-cols-2 gap-3 text-sm">
+      <label class="card cursor-pointer"><input type="radio" name="type" value="donor" required onclick="pickType(this)"> <b data-t="Join as a blood donor|রক্তদাতা হিসেবে যোগ দিন"></b>
+        <p class="text-xs text-slate-500 mt-1" data-t="Only donate blood. No fee, no verified tick.|শুধু রক্ত দেবেন। কোনো ফি নেই, ভেরিফাইড টিক থাকবে না।"></p></label>
+      <label class="card cursor-pointer"><input type="radio" name="type" value="member" onclick="pickType(this)"> <b data-t="Join as a group member|গ্রুপের সদস্য হিসেবে যোগ দিন"></b>
+        <p class="text-xs text-slate-500 mt-1" data-t="Join group work, help manage blood, get a verified tick.|গ্রুপের সব কার্যক্রমে থাকবেন, রক্ত ম্যানেজ করবেন, ভেরিফাইড টিক পাবেন।"></p></label>
+    </div>
+    <div id="join-fields" class="hidden grid gap-3">
+    <div class="j-s1 grid sm:grid-cols-2 gap-3">
+      <input id="j-name" class="inp" required maxlength="60" data-ph="Full name *|পুরো নাম *">
+      <select id="j-blood" class="inp bg" required></select>
+      <input id="j-phone" type="tel" class="inp" required data-ph="Phone 01XXXXXXXXX *|মোবাইল 01XXXXXXXXX *">
+      <select id="j-gender" class="inp" required><option value="" data-t="Gender *|লিঙ্গ *"></option><option value="male" data-t="Male|পুরুষ"></option><option value="female" data-t="Female|মহিলা"></option></select>
+      <label class="text-xs font-bold"><span data-t="Date of birth (age 18-60) *|জন্ম তারিখ (বয়স 18-60) *"></span><input id="j-born" type="date" class="inp" required></label>
+      <input id="j-weight" type="number" min="50" max="200" class="inp" required data-ph="Weight kg (50+) *|ওজন কেজি (50+) *">
+    </div>
+    <div class="j-s2 grid sm:grid-cols-2 gap-3">
+      <select id="j-div" class="inp div" required onchange="fillDistricts('j')"></select>
+      <select id="j-dist" class="inp" required onchange="fillUpazilas('j')"></select>
+      <select id="j-upz" class="inp" required></select>
+      <input id="j-area" class="inp" required maxlength="80" data-ph="Area / village *|এলাকা / গ্রাম *">
+      <input id="j-count" type="number" min="0" max="100" class="inp" data-ph="Past donations|আগে কতবার দিয়েছেন">
+      <label class="hidden text-xs font-bold"><span data-t="Last donation date|শেষ রক্তদানের তারিখ"></span><input id="j-last" type="date" class="inp"></label>
+    </div>
+    <div class="j-s3 grid gap-3">
+      <label class="text-xs font-bold"><span data-t="Password *|পাসওয়ার্ড *"></span><input id="j-code" type="password" minlength="8" class="inp" required oninput="passCheck(this)">
+        <span id="j-code-rules" class="grid mt-1"></span><span class="block text-slate-500" data-t="Example style: Rokto@2026 (make your own)|উদাহরণ: Rokto@2026 (নিজের মতো বানান)"></span></label>
+    </div>
+    <label class="text-xs font-bold"><span data-t="Profile photo (optional, visible to everyone)|প্রোফাইল ছবি (ঐচ্ছিক, সবাই দেখতে পাবে)"></span><input id="j-photo" type="file" accept="image/*" class="inp"></label>
+    <p class="text-xs text-slate-500" data-t="Remember this password. You need it to log in.|পাসওয়ার্ডটি মনে রাখুন। লগইন করতে লাগবে।"></p>
+    <div id="member-fields" class="hidden grid gap-3 bg-red-50 rounded-2xl p-4"></div>
+    <label class="text-xs"><input type="checkbox" required> <span data-t="I agree that my name, area and phone number can be shown to people who need blood.|রক্তের প্রয়োজনে আমার নাম, এলাকা ও ফোন নম্বর দেখানো যাবে, এতে আমি রাজি।"></span></label>
+    <button class="btn red" data-t="Register|রেজিস্ট্রেশন করুন"></button>
+    </div>
+    <div class="flex gap-2">
+      <button id="j-prev" type="button" class="btn soft flex-1" onclick="goStep(joinStep - 1)" data-t="Previous|আগের ধাপ"></button>
+      <button id="j-next" type="button" class="btn red flex-1" onclick="nextStep()" data-t="Next|পরের ধাপ"></button>
+    </div>
+    </div>
+  </form>
+  </div>
+</div>
 
 <div id="req-modal" class="modal hidden">
   <form class="box grid gap-3" onsubmit="addRequest(event)">
@@ -345,11 +401,6 @@ section[id]{scroll-margin-top:4.5rem}
     <div class="flex gap-2"><button id="a-view" type="button" class="btn soft hidden" onclick="hidePanel()">সাইট দেখুন</button>
     <button id="a-out" type="button" class="btn soft" onclick="adminLogout()">✕</button></div></div>
   <div id="a-body">
-  <form id="login" class="grid gap-3" onsubmit="adminLogin(event)" autocomplete="off">
-    <input id="a-email" type="email" class="inp" required placeholder="Email" autocomplete="off">
-    <input id="a-pass" type="password" class="inp" required placeholder="Password" autocomplete="new-password">
-    <button class="btn red">Login</button>
-  </form>
   <div id="panel" class="hidden"></div>
   </div>
   <nav id="a-nav" class="hidden" aria-label="Panel"></nav>
@@ -579,7 +630,7 @@ function pickType(el) {
 // উপরের বোতামে চাপ দিলে সেই ধরনের ফর্ম খুলবে
 function joinAs(type) {
   document.querySelector(`#join-form input[name="type"][value="${type}"]`).checked = true;
-  picked = type; memberFields(); $('join').scrollIntoView();
+  picked = type; memberFields(); goStep(1); openPage('join-page');
 }
 // রক্তদান ০ বা খালি হলে তারিখের ঘর থাকবে না, আগের তারিখও মুছে যাবে
 function syncLast(prefix) {
@@ -589,6 +640,51 @@ function syncLast(prefix) {
 }
 document.addEventListener('input', e => { const m = /^([jes])-count$/.exec(e.target.id); if (m) syncLast(m[1]); });
 document.addEventListener('reset', e => { if (e.target.id === 'join-form') setTimeout(() => syncLast('j')); });
+// আলাদা পর্দা খোলা ও বন্ধ; ফোনের back বোতামেও বন্ধ হয়
+history.scrollRestoration = 'manual';
+function hidePages() { hide('login-page'); hide('join-page'); document.body.classList.remove('page-on'); }
+function openPage(id) {
+  if (!history.state?.page) history.pushState({ page: true }, '');
+  hidePages(); show(id); document.body.classList.add('page-on'); $(id).querySelector('.page-body').scrollTop = 0;
+}
+function closePage() { hidePages(); if (history.state?.page) history.back(); }
+addEventListener('popstate', hidePages);
+function loginTab(k) {
+  for (const t of ['member', 'staff']) { $('lp-' + t).classList.toggle('hidden', t !== k); $('lt-' + t).className = `btn ${t === k ? 'red' : 'soft'}`; }
+  const inside = $('login-box').classList.contains('hidden');
+  $('lp-in').classList.toggle('hidden', !inside);
+  $('login').classList.toggle('hidden', !sb || !!role); $('lp-panel').classList.toggle('hidden', !!sb && !role);
+}
+function openLogin(k) {
+  if (k === 'member' && dashMe) return showDash();
+  openPage('login-page'); loginTab(k);
+}
+function goProfile() { closePage(); dashMe ? showDash() : $('my').scrollIntoView(); }
+function navLogin(e) {
+  e.preventDefault();
+  $('login-box').classList.contains('hidden') ? goProfile() : openLogin('member');
+}
+let joinStep = 1;
+function goStep(n) {
+  joinStep = n; $('join-form').dataset.step = n; $('j-stepno').textContent = n;
+  $('join-page').querySelector('.page-body').scrollTop = 0;
+}
+function nextStep() {
+  const bad = [...$('join-form').querySelectorAll(`.j-s${joinStep} :is(input,select)`)].find(el => !el.checkValidity());
+  if (bad) return bad.reportValidity();
+  if (joinStep === 1 && !normPhone($('j-phone').value)) return toast(tx('Invalid phone number|ফোন নম্বর সঠিক নয়'), false);
+  if (joinStep === 1 && badAge($('j-born').value)) return toast(tx(AGE_MSG), false);
+  if (joinStep === 2 && $('j-last').value > today()) return toast(tx('Date cannot be in the future|ভবিষ্যতের তারিখ দেওয়া যাবে না'), false);
+  goStep(joinStep + 1);
+}
+// শেষে জমা দিতে গিয়ে আগের ধাপে ভুল থাকলে সেই ধাপে ফিরে যাবে
+document.addEventListener('invalid', e => {
+  const s = e.target.closest?.('#join-form [class*="j-s"]'), n = s && +/j-s(\d)/.exec(s.className)[1];
+  if (n && n !== joinStep) { goStep(n); e.target.focus(); }
+}, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && joinStep < 3 && e.target.closest?.('#join-form')) { e.preventDefault(); nextStep(); }
+});
 function memberFields() {
   if (!joinType()) picked = null;
   $('join-fields').classList.toggle('hidden', !joinType());
@@ -625,7 +721,7 @@ async function register(e) {
     division:v('j-div'), district:v('j-dist'), upazila:v('j-upz'), area:v('j-area'), donations:+v('j-count'), last_donation:v('j-last') || null,
     code:$('j-code').value, member:isMemberForm(), ...pay };
   const photo = await readPhoto('j-photo'); if (photo === null) return;
-  if (await act('register_donor', { p })) { if (photo) await setPhoto(phone, p.code, photo); e.target.reset(); memberFields(); fillSelects(); $('j-code-rules').innerHTML = ''; $('j-photo-prev')?.remove(); }
+  if (await act('register_donor', { p })) { if (photo) await setPhoto(phone, p.code, photo); e.target.reset(); memberFields(); fillSelects(); $('j-code-rules').innerHTML = ''; $('j-photo-prev')?.remove(); goStep(1); closePage(); }
 }
 function myAuth() {
   const p_phone = normPhone($('m-phone').value), p_code = $('m-code').value;
@@ -643,9 +739,10 @@ async function loadMe() {
   $('typing-box').classList.toggle('hidden', d.status !== 'verified'); $('up-box').classList.toggle('hidden', d.status === 'verified'); $('up-wait').classList.toggle('hidden', d.status !== 'pending'); $('up-btn').classList.toggle('hidden', d.status === 'pending'); hide('up-form');
   $('av-on').checked = d.available !== false; $('av-from').value = d.time_from || ''; $('av-to').value = d.time_to || '';
   $('av-days').innerHTML = DAYS.map((n, i) => `<label><input type="checkbox" value="${i}" ${availDays(d).includes(i) ? 'checked' : ''}> ${tx(n)}</label>`).join('');
-  syncLast('e'); $('e-last').max = today(); $('e-avatar').innerHTML = avatar(d, 4); $('me-donations').innerHTML = postBadge(donors.find(x => x.id === d.id) || {}) + donationBox(d); hide('login-box'); show('me-box');
+  syncLast('e'); $('e-last').max = today(); $('e-avatar').innerHTML = avatar(d, 4); $('me-donations').innerHTML = postBadge(donors.find(x => x.id === d.id) || {}) + donationBox(d); hide('login-box'); hide('my-login'); show('me-box');
+  const fromLogin = !$('login-page').classList.contains('hidden'); if (fromLogin) closePage();
   if (d.status === 'verified') { drawDash(d); if ($('me-box').parentElement !== $('md-slot')) { $('md-slot').appendChild($('me-box')); goDash('home'); showDash(); } }
-  else closeDash();
+  else { closeDash(); if (fromLogin) $('my').scrollIntoView(); }
 }
 let dashMe = null;
 function drawDash(d) {
@@ -683,7 +780,7 @@ async function saveAvailability(e) {
   if (await act('set_availability', { ...a, p_available: $('av-on').checked, p_days, p_from, p_to })) await loadMe();
 }
 function logoutMe() {
-  $('m-code').value = ''; $('edit-form').reset(); $('e-photo-prev')?.remove(); closeDash(); hide('me-box'); show('login-box');
+  $('m-code').value = ''; $('edit-form').reset(); $('e-photo-prev')?.remove(); closeDash(); hide('me-box'); show('login-box'); show('my-login'); hide('lp-in');
 }
 async function saveMe(e) {
   e.preventDefault();
@@ -1125,17 +1222,18 @@ async function resumePanel() {
   if (role) { show('admin-modal'); await renderAdmin(); }
 }
 async function openAdmin() {
-  show('admin-modal'); hide('back-panel');
-  if (!sb) { role = 'admin'; return renderAdmin(); } // প্রিভিউ মোডে শুধু এই ডিভাইসের ডাটা
+  hide('back-panel');
+  if (!sb) { closePage(); show('admin-modal'); role = 'admin'; return renderAdmin(); } // প্রিভিউ মোডে শুধু এই ডিভাইসের ডাটা
   const { data } = await sb.auth.getSession();
-  if (data.session) await checkRole();
+  if (!data.session) return openLogin('staff');
+  closePage(); show('admin-modal'); await checkRole();
 }
 async function adminLogin(e) {
   e.preventDefault();
   const { error } = await sb.auth.signInWithPassword({ email: $('a-email').value, password: $('a-pass').value });
   if (error) return toast('Login failed', false);
   $('login').reset();
-  await checkRole();
+  closePage(); show('admin-modal'); await checkRole();
 }
 async function checkRole() {
   role = await call('my_role');
