@@ -262,6 +262,7 @@ section[id]{scroll-margin-top:4.5rem}
   <p>Anowara, Karnaphuli, Chattogram • Est. 2020<br><a href="tel:+8801771416465">+880 1771-416465</a></p>
   <div class="flex flex-wrap justify-center gap-2 mt-3"><button id="install-btn" class="btn red" onclick="installApp()" data-t="Install app|অ্যাপ ইনস্টল করুন"></button></div>
   <div class="border-t border-slate-700 mt-6 pt-4 text-xs text-slate-400">
+    <p class="mb-2"><button type="button" class="underline py-1" onclick="show('privacy-page')" data-t="Privacy|গোপনীয়তা"></button></p>
     <p>© 2026 Uttar Bandar Blood Donation Group. <span data-t="All rights reserved.|সর্বস্বত্ব সংরক্ষিত।"></span></p>
     <p class="mt-2"><a href="https://www.facebook.com/share/1ADmaQtRCV/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 py-1"><i class="fa-brands fa-facebook"></i> Developed by: MD IMRAN ALAM TANIM</a></p>
   </div>
@@ -356,6 +357,7 @@ section[id]{scroll-margin-top:4.5rem}
     <p class="text-xs text-slate-500" data-t="Remember this password. You need it to log in.|পাসওয়ার্ডটি মনে রাখুন। লগইন করতে লাগবে।"></p>
     <div id="member-fields" class="hidden grid gap-3 bg-red-50 rounded-2xl p-4"></div>
     <label class="text-xs"><input type="checkbox" required> <span data-t="I agree that my name, area and phone number can be shown to people who need blood.|রক্তের প্রয়োজনে আমার নাম, এলাকা ও ফোন নম্বর দেখানো যাবে, এতে আমি রাজি।"></span></label>
+    <button type="button" class="text-xs underline text-left" onclick="show('privacy-page')" data-t="Read how your information is used|আপনার তথ্য কীভাবে ব্যবহার হয় পড়ুন"></button>
     <button class="btn red" data-t="Register|রেজিস্ট্রেশন করুন"></button>
     </div>
     <div class="flex gap-2">
@@ -364,6 +366,19 @@ section[id]{scroll-margin-top:4.5rem}
     </div>
     </div>
   </form>
+  </div>
+</div>
+
+<div id="privacy-page" class="page hidden" style="z-index:49">
+  <div class="page-top"><button type="button" class="btn soft" onclick="hide('privacy-page')">← <span data-t="Back|ফিরে যান"></span></button></div>
+  <div class="page-body grid gap-3" style="align-content:start">
+    <h2 class="text-2xl font-extrabold" data-t="Privacy|গোপনীয়তা"></h2>
+    <div class="card"><h3 class="font-extrabold mb-1" data-t="Everyone can see|সবাই যা দেখতে পায়"></h3><p class="text-sm" data-t="Name, blood group, gender, area, donation count, last donation date, availability and profile photo. The phone number appears when someone taps to see it; it is not shown while you are &quot;not available&quot;. A blood request, with its contact number, is visible to everyone.|নাম, রক্তের গ্রুপ, লিঙ্গ, এলাকা, কতবার রক্ত দিয়েছেন, শেষ দানের তারিখ, available কিনা আর প্রোফাইল ছবি। নম্বর দেখতে চাপ দিলে তবেই দেখা যায়; &quot;available না&quot; থাকলে দেখানো হয় না। রক্তের আবেদন ও তার যোগাযোগ নম্বর সবাই দেখতে পায়।"></p></div>
+    <div class="card"><h3 class="font-extrabold mb-1" data-t="Only the admin and moderators see|শুধু Admin ও Moderator যা দেখেন"></h3><p class="text-sm" data-t="NID number, payment TrxID, date of birth and weight. Officers and the public cannot see them.|NID নম্বর, payment TrxID, জন্ম তারিখ ও ওজন। Officer বা সাধারণ মানুষ দেখতে পায় না।"></p></div>
+    <div class="card"><h3 class="font-extrabold mb-1" data-t="Why we take NID|NID কেন নেওয়া হয়"></h3><p class="text-sm" data-t="Only to verify group members and prevent fake accounts. Blood donors who are not members do not give NID.|শুধু গ্রুপের সদস্য যাচাই করতে ও ভুয়া অ্যাকাউন্ট ঠেকাতে। সদস্য না হলে (শুধু রক্তদাতা) NID দিতে হয় না।"></p></div>
+    <div class="card"><h3 class="font-extrabold mb-1" data-t="Where it is kept|তথ্য কোথায় থাকে"></h3><p class="text-sm" data-t="In an online database (Supabase). Passwords are stored in a scrambled form that nobody can read. We do not sell your information.|অনলাইন database (Supabase) এ। পাসওয়ার্ড এমনভাবে রাখা হয় যা কেউ পড়তে পারে না। আপনার তথ্য বিক্রি করা হয় না।"></p></div>
+    <div class="card"><h3 class="font-extrabold mb-1" data-t="How to delete|মুছে ফেলবেন কীভাবে"></h3><p class="text-sm" data-t="Log in, open Profile and tap &quot;Delete my profile&quot;. Lists the group saved earlier (PDF) or blocked entries are not removed by this; contact us for those.|লগইন করে প্রোফাইলে &quot;প্রোফাইল ডিলিট&quot; চাপুন। গ্রুপের আগে নামিয়ে রাখা তালিকা (PDF) বা block তালিকা এতে মোছে না; সেজন্য আমাদের জানান।"></p></div>
+    <p class="text-sm"><span data-t="Questions|প্রশ্ন থাকলে"></span>: <a href="mailto:ubbdgroup@gmail.com" class="font-bold">ubbdgroup@gmail.com</a> · <a href="tel:+8801771416465" class="font-bold">01771-416465</a></p>
   </div>
 </div>
 
@@ -642,7 +657,7 @@ document.addEventListener('input', e => { const m = /^([jes])-count$/.exec(e.tar
 document.addEventListener('reset', e => { if (e.target.id === 'join-form') setTimeout(() => syncLast('j')); });
 // আলাদা পর্দা খোলা ও বন্ধ; ফোনের back বোতামেও বন্ধ হয়
 history.scrollRestoration = 'manual';
-function hidePages() { hide('login-page'); hide('join-page'); document.body.classList.remove('page-on'); }
+function hidePages() { hide('login-page'); hide('join-page'); hide('privacy-page'); document.body.classList.remove('page-on'); }
 function openPage(id) {
   if (!history.state?.page) history.pushState({ page: true }, '');
   hidePages(); show(id); document.body.classList.add('page-on'); $(id).querySelector('.page-body').scrollTop = 0;
