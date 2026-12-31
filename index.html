@@ -39,6 +39,10 @@ body{font-family:'Inter','Hind Siliguri',sans-serif;background:#f8fafc;color:#0f
 #dots button::before{content:"";width:.5rem;height:.5rem;border-radius:9px;background:#cbd5e1}
 #dots button.on::before{width:1.1rem;background:#dc2626}
 #gallery{scroll-margin-top:6rem}
+.guide summary{font-weight:800;cursor:pointer;padding:.2rem 0}
+.guide ol{list-style:decimal;padding-left:1.3rem;margin-top:.75rem;display:grid;gap:.7rem;font-size:.9rem;line-height:1.9}
+.guide .demo{padding:.15rem .6rem;border-radius:.5rem;font-size:.78rem;line-height:1.6;vertical-align:middle;cursor:default;white-space:nowrap;border:1px solid #cbd5e1}
+.guide .demo.red,.guide .demo.dark{border-color:transparent}
 /* রক্তের আবেদন ফর্ম */
 #req-modal .box{gap:.9rem;box-shadow:0 20px 50px rgba(15,23,42,.3)}
 #req-modal label{font-size:.85rem;font-weight:700;color:#334155;min-width:0}
@@ -112,6 +116,7 @@ section[id]{scroll-margin-top:4.5rem}
       <a href="#emergency" data-t="Emergency services|জরুরি সেবা"></a>
     <a href="#tips" data-t="Health tips|স্বাস্থ্য টিপস"></a>
     <a href="#help" data-t="Help|সহায়তা"></a>
+      <button type="button" class="font-semibold" onclick="openGuide()" data-t="How to use|কিভাবে ব্যবহার করবেন"></button>
       <button type="button" class="font-semibold" onclick="openLogin('member')" data-t="Verified member login|ভেরিফাইড সদস্য লগইন"></button>
       <button type="button" class="font-semibold" onclick="openAdmin()">Admin / Moderator</button>
     </nav>
@@ -130,6 +135,7 @@ section[id]{scroll-margin-top:4.5rem}
     <a class="p-2" href="#emergency" data-t="Emergency services|জরুরি সেবা"></a>
     <a class="p-2" href="#tips" data-t="Health tips|স্বাস্থ্য টিপস"></a>
     <a class="p-2" href="#help" data-t="Help|সহায়তা"></a>
+    <button type="button" class="p-2 text-left font-semibold" onclick="openGuide()">❓ <span data-t="How to use|কিভাবে ব্যবহার করবেন"></span></button>
     <button type="button" class="p-2 text-left font-semibold" onclick="openLogin('member')"><i class="fa-solid fa-circle-check"></i> <span data-t="Verified member login|ভেরিফাইড সদস্য লগইন"></span></button>
     <button type="button" class="p-2 text-left font-semibold" onclick="openAdmin()"><i class="fa-solid fa-user-shield"></i> Admin / Moderator</button>
   </div>
@@ -145,6 +151,7 @@ section[id]{scroll-margin-top:4.5rem}
       <div class="slide s-blue"><b data-t="Our activities|আমাদের কার্যক্রম"></b><div id="sl-photos" class="flex justify-center gap-2"></div><a class="btn white" href="#gallery" data-t="See photos|ছবি দেখুন"></a></div>
     </div>
     <div id="dots" class="flex justify-center gap-1 mt-1"></div>
+    <button type="button" class="btn soft mt-2" style="background:#fff;border:1px solid #e2e8f0" onclick="openGuide()">❓ <span data-t="How to use this site|কিভাবে ব্যবহার করবেন"></span></button>
   </div>
   <h1 class="text-4xl font-extrabold" data-t="Give Blood, Save a Life|রক্ত দিন, জীবন বাঁচান"></h1>
   <p class="mt-2 text-xl font-bold text-slate-700">“এক ফোঁটা রক্ত, একটি নতুন জীবন”</p>
@@ -381,6 +388,15 @@ section[id]{scroll-margin-top:4.5rem}
     </div>
     </div>
   </form>
+  </div>
+</div>
+
+<div id="guide-page" class="page hidden">
+  <div class="page-top"><button type="button" class="btn soft" onclick="closePage()">← <span data-t="Back|ফিরে যান"></span></button></div>
+  <div class="page-body grid gap-3" style="align-content:start">
+    <h2 class="text-2xl font-extrabold" data-t="How to use|কিভাবে ব্যবহার করবেন"></h2>
+    <p class="text-sm text-slate-600" data-t="Tap the topic you need.|যেটা দরকার সেটায় চাপ দিন।"></p>
+    <div id="guide-list" class="grid gap-3"></div>
   </div>
 </div>
 
@@ -672,7 +688,7 @@ document.addEventListener('input', e => { const m = /^([jes])-count$/.exec(e.tar
 document.addEventListener('reset', e => { if (e.target.id === 'join-form') setTimeout(() => syncLast('j')); });
 // আলাদা পর্দা খোলা ও বন্ধ; ফোনের back বোতামেও বন্ধ হয়
 history.scrollRestoration = 'manual';
-function hidePages() { hide('login-page'); hide('join-page'); hide('privacy-page'); document.body.classList.remove('page-on'); }
+function hidePages() { hide('login-page'); hide('join-page'); hide('privacy-page'); hide('guide-page'); document.body.classList.remove('page-on'); }
 function openPage(id) {
   if (!history.state?.page) history.pushState({ page: true }, '');
   hidePages(); show(id); document.body.classList.add('page-on'); $(id).querySelector('.page-body').scrollTop = 0;
@@ -934,6 +950,7 @@ function openCard(id) {
   show('card-modal');
 }
 function render() {
+  if (!$('guide-page').classList.contains('hidden')) renderGuide();
   renderBanner();
   renderDonors();
   const members = donors.filter(d => d.is_member).length;
@@ -1113,6 +1130,71 @@ async function load() {
   await loadNotice();
   render();
 }
+
+/* ---------- ব্যবহারের নির্দেশনা ---------- */
+// [r:লেখা] লাল বোতাম, [d:লেখা] কালো, [s:লেখা] সাদা
+const demo = t => t.replace(/\[([rds]):([^\]]+)\]/g, (_, c, l) => `<span class="btn demo ${{ r: 'red', d: 'dark', s: 'soft' }[c]}">${l}</span>`);
+const GUIDE = [
+  ['🩸 Register as a donor|🩸 রক্তদাতা হিসেবে রেজিস্ট্রেশন', [
+    'Tap [s:☰] at the top, then [s:Join].|উপরে [s:☰] চাপুন, তারপর [s:যোগ দিন]।',
+    'Choose [r:Join as a blood donor]. No fee.|[r:রক্তদাতা হিসেবে যোগ দিন] বাছাই করুন। কোনো ফি নেই।',
+    'Fill in name, blood group, phone, gender, date of birth and weight. Tap [r:Next].|নাম, রক্তের গ্রুপ, মোবাইল, লিঙ্গ, জন্ম তারিখ ও ওজন লিখুন। [r:পরের ধাপ] চাপুন।',
+    'Choose your district and upazila, write your area. Tap [r:Next].|জেলা ও উপজেলা বাছাই করুন, এলাকা লিখুন। [r:পরের ধাপ] চাপুন।',
+    'Make a password: 8 or more characters with a capital letter, a small letter, a number and a sign, like Rokto@2026. Remember it.|পাসওয়ার্ড বানান: কমপক্ষে 8 অক্ষর, বড় হাতের ও ছোট হাতের অক্ষর, সংখ্যা আর চিহ্ন, যেমন Rokto@2026 (নিজের মতো বানান)। মনে রাখুন।',
+    'Tick the box to agree, then tap [r:Register].|সম্মতির ঘরে টিক দিন, তারপর [r:রেজিস্ট্রেশন করুন]।']],
+  ['🔍 Find a donor|🔍 রক্তদাতা খুঁজবেন কিভাবে', [
+    'Tap [r:🔍 Search] at the bottom.|নিচে [r:🔍 খুঁজুন] চাপুন।',
+    'Choose the blood group. You can also choose district and area.|রক্তের গ্রুপ বাছাই করুন। চাইলে জেলা ও এলাকাও দিন।',
+    'Tick "Ready now only" to see donors who can give now.|"শুধু যারা এখন দিতে পারবে" তে টিক দিলে এখন দিতে পারবে এমন দাতা দেখাবে।',
+    'Tap [s:Show number], then call. Please call only when blood is really needed.|[s:নম্বর দেখুন] চাপুন, তারপর call করুন। সত্যিই রক্ত লাগলে তবেই ফোন দিন।']],
+  ['🚨 Request blood|🚨 রক্তের আবেদন করবেন কিভাবে', [
+    'Tap the red [r:Emergency] button at the top.|উপরের লাল [r:জরুরি] বোতাম চাপুন।',
+    'Fill in the patient\'s problem, blood group, bags, date, time, hospital and contact number.|রোগীর সমস্যা, রক্তের গ্রুপ, কয় ব্যাগ, তারিখ, সময়, হাসপাতাল আর যোগাযোগের নম্বর লিখুন।',
+    'Give a password to close the request (6 or more). Remember it.|আবেদন বন্ধ করার একটা পাসওয়ার্ড দিন (কমপক্ষে 6 অক্ষর)। মনে রাখুন।',
+    'Tap [r:Submit request].|[r:আবেদন জমা দিন] চাপুন।',
+    'On your request, tap [s:Copy] to share it on Messenger or WhatsApp.|আপনার আবেদনে [s:কপি] চেপে Messenger বা WhatsApp এ পাঠাতে পারবেন।']],
+  ['✅ Close a request|✅ রক্ত পেলে আবেদন বন্ধ করবেন কিভাবে', [
+    'Find your request under "Urgent Requests".|"জরুরি রক্তের আবেদন" অংশে আপনার আবেদনটি খুঁজুন।',
+    'Tap [r:Blood found].|[r:রক্ত পাওয়া গেছে] চাপুন।',
+    'Enter the password you gave with the request.|আবেদনের সময় দেওয়া পাসওয়ার্ডটি লিখুন।',
+    'The request is closed, so donors are not called again.|আবেদন বন্ধ হয়ে যাবে, দাতাদের আর অযথা ফোন যাবে না।']],
+  ['👤 Log in and change profile|👤 লগইন ও প্রোফাইল বদলানো', [
+    'Tap [s:Login] at the bottom.|নিচে [s:লগইন] চাপুন।',
+    'Enter your phone and password.|আপনার মোবাইল আর পাসওয়ার্ড দিন।',
+    'In your profile, change what you need and tap [r:Save changes].|প্রোফাইলে যা দরকার বদলে [r:পরিবর্তন সেভ করুন] চাপুন।',
+    'After giving blood, tap [s:I donated today].|রক্ত দেওয়ার পর [s:আজ রক্ত দিলাম] চাপুন।',
+    'If you cannot give now, turn off "I am available" and save. Your number stays hidden.|এখন রক্ত দিতে না পারলে "আমি রক্ত দিতে available" বন্ধ করে সেভ করুন। নম্বর লুকানো থাকবে।',
+    'Forgot your password? Contact the admin.|পাসওয়ার্ড ভুলে গেলে Admin কে জানান।']],
+  ['☑️ Become a verified member|☑️ Verified সদস্য হবেন কিভাবে', [
+    'Log in to your profile.|আপনার প্রোফাইলে লগইন করুন।',
+    'Under "Get verified", fill in your NID and payment details.|"Verified হোন" অংশে NID আর payment এর তথ্য দিন।',
+    'Tap [r:Apply].|[r:আবেদন করুন] চাপুন।',
+    'The admin checks it. Then a blue tick appears by your name.|Admin যাচাই করবেন। তারপর নামের পাশে নীল টিক দেখাবে।']]
+];
+function renderGuide() {
+  const open = [...$('guide-list').children].map(x => x.open);
+  $('guide-list').innerHTML = GUIDE.map(([title, steps], i) => `<details class="card guide" ${open[i] ? 'open' : ''}><summary>${tx(title)}</summary><ol>${steps.map(x => `<li>${demo(tx(x))}</li>`).join('')}</ol></details>`).join('');
+}
+function openGuide() { $('guide-list').innerHTML = ''; openPage('guide-page'); renderGuide(); }
+
+/* ---------- moderator ও officer এর নির্দেশনা (panel এ) ---------- */
+const REQ_HELP = ['🚨 রক্তের আবেদন', ['নিচে [s:আবেদন] চাপুন।', 'আবেদনের নম্বরে ফোন করে খোঁজ নিন।', 'রক্ত পাওয়া গেলে [r:পাওয়া গেছে] চাপুন।']];
+const ACC_HELP = ['🔑 পাসওয়ার্ড ও পদ', ['[s:আরও] তে গিয়ে [s:আমার পাসওয়ার্ড বদলান] দিয়ে temporary পাসওয়ার্ড বদলে নিন।', 'পাসওয়ার্ড কাউকে দেবেন না। কাজ শেষে [s:Logout] করুন।', 'পদ ছাড়তে চাইলে [s:পদ ছাড়ার আবেদন] চাপুন।']];
+const PRIVACY_HELP = ['🔒 গোপনীয়তা', ['রক্তদাতার ফোন, NID বা অন্য তথ্য গ্রুপের কাজ ছাড়া অন্য কোথাও ব্যবহার বা share করবেন না।', 'Screenshot তুলে কোথাও পাঠাবেন না।']];
+const STAFF_GUIDE = {
+  moderator: [
+    ['☑️ সদস্য Verify', ['নিচে [s:সদস্য] চাপুন, তারপর [s:Verify বাকি]।', 'নাম, নম্বর, NID আর payment এর তথ্য মিলিয়ে দেখুন। দরকার হলে ফোন করুন।', 'সব ঠিক থাকলে [r:Verify] চাপুন। সন্দেহ হলে Admin কে জানান।']],
+    ['➕ রক্তদাতা যোগ করা', ['[s:সদস্য] তে গিয়ে [s:+ যোগ করুন] চাপুন।', 'রক্তদাতার অনুমতি নিয়ে ফর্ম পূরণ করুন।', '[r:Donor যোগ করুন] চাপুন, আর পাসওয়ার্ডটা শুধু তাকেই জানান।']],
+    REQ_HELP,
+    ['📢 ঘোষণা, ছবি ও জরুরি নম্বর', ['[s:আরও] চাপুন।', '[s:📢 ঘোষণা] তে লিখে Save করলে উপরের banner এ দেখাবে।', '[s:🖼️ Gallery] তে কার্যক্রমের ছবি যোগ করুন।', '[s:🚑 জরুরি সেবা] তে হাসপাতাল ও অ্যাম্বুলেন্সের নম্বর যোগ করুন।']],
+    ['⛔ মতামত ও Blacklist', ['[s:আরও] থেকে [s:💬 মতামত] এ মানুষের মতামত পড়ুন।', 'ভুয়া নম্বর বা TrxID [s:⛔ Blacklist] এ Block করুন। নিশ্চিত না হলে Block করবেন না।']],
+    ACC_HELP, PRIVACY_HELP],
+  officer: [
+    ['➕ রক্তদাতা যোগ করা', ['নিচে [s:Donor যোগ] চাপুন।', 'রক্তদাতার অনুমতি নিয়ে ফর্ম পূরণ করুন।', '[r:Donor যোগ করুন] চাপুন, আর পাসওয়ার্ডটা শুধু তাকেই জানান।', 'সদস্য হিসেবে যোগ করলে Admin বা Moderator verify করবেন।']],
+    REQ_HELP, ACC_HELP, PRIVACY_HELP]
+};
+const staffGuide = () => `<b class="text-sm">কিভাবে কাজ করবেন (${role === 'officer' ? 'Officer' : 'Moderator'})</b>` +
+  (STAFF_GUIDE[role] || []).map(([title, steps]) => `<details class="card guide"><summary>${title}</summary><ol>${steps.map(x => `<li>${demo(x)}</li>`).join('')}</ol></details>`).join('');
 
 /* ---------- ব্যানার ও ঘোষণা ---------- */
 let notice = '', slideNo = 0, slidePause = 0;
@@ -1335,6 +1417,7 @@ async function renderAdmin() {
   hide('login'); show('panel'); panelMode(true); $('role').textContent = `(${role})`;
   data = await adminData();
   staff = role === 'admin' && sb ? await call('staff_list') || [] : [];
+  owner = staff.some(x => x.owner && x.me);
   if (sb) mustChange = !!(await sb.auth.getUser()).data.user?.user_metadata?.must_change;
   leavePending = role !== 'admin' && sb ? !!(await call('my_leave_pending')) : false;
   drawAdmin();
@@ -1352,11 +1435,12 @@ function drawAdmin() {
   const leaves = role === 'admin' ? staff.filter(s => s.leave_reason).length : 0;
   const fresh = role === 'officer' ? 0 : d.filter(x => isNew(x, seenAt())).length;
   const views = {
+    guide: staffGuide,
     home: () => (fresh ? `<button type="button" class="card font-bold text-sm text-left" style="border-color:#dc2626;background:#fef2f2" onclick="showNew()">🔔 নতুন account: ${fresh} টি — দেখতে চাপ দিন</button>` : '') + `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` + [['মোট রক্তদাতা', d.length, "donorFilter='';goTab('donors')", 'text-red-600'], ['ভেরিফাইড সদস্য', members.length, "donorFilter='verified';goTab('donors')", 'text-blue-600'], ['Verify বাকি', pending.length, "goTab('pending')", 'text-amber-600'], ['চলমান আবেদন', r.filter(x => x.open).length, "goTab('requests')", 'text-red-600'], ['মতামত', f.length, "goTab('feedback')", 'text-slate-600']]
         .map(([l, n, go, c]) => `<button type="button" class="card" onclick="${go}"><p class="text-2xl font-extrabold ${c}">${n}</p><p class="text-xs">${l}</p></button>`).join('') +
       `</div><button type="button" class="btn red" onclick="goTab('add')">+ Donor যোগ করুন</button>
       <div class="card"><h4 class="font-extrabold mb-2 text-sm">গ্রুপ অনুযায়ী</h4><div class="grid grid-cols-4 gap-2 text-center text-xs">${GROUPS.map(g => `<div><b class="text-red-600">${g}</b><br>${d.filter(x => x.blood === g).length}</div>`).join('')}</div></div>`,
-    more: () => `<div class="grid grid-cols-2 gap-2">` + [['notice', '📢 ঘোষণা'], ['gallery', '🖼️ Gallery'], ['services', '🚑 জরুরি সেবা'], ['feedback', `💬 মতামত (${f.length})`], ['blacklist', '⛔ Blacklist'], ...(role === 'admin' ? [['staff', `🧑‍💼 Moderator / Officer${leaves ? ` (${leaves})` : ''}`]] : [])]
+    more: () => (role === 'admin' ? '' : `<button type="button" class="card font-bold text-sm text-left" onclick="goTab('guide')">❓ কিভাবে কাজ করবেন</button>`) + `<div class="grid grid-cols-2 gap-2">` + [['notice', '📢 ঘোষণা'], ['gallery', '🖼️ Gallery'], ['services', '🚑 জরুরি সেবা'], ['feedback', `💬 মতামত (${f.length})`], ['blacklist', '⛔ Blacklist'], ...(role === 'admin' ? [['staff', `🧑‍💼 Moderator / Officer${leaves ? ` (${leaves})` : ''}`]] : [])]
         .filter(() => role !== 'officer').map(([k, l]) => `<button type="button" class="card font-bold text-sm" onclick="goTab('${k}')">${l}</button>`).join('') +
       `</div><button type="button" class="btn soft" onclick="changePassword()">আমার পাসওয়ার্ড বদলান</button>
       ${role === 'admin' ? '' : leavePending ? '<span class="btn soft">পদ ছাড়ার আবেদন অপেক্ষায় আছে</span>' : '<button type="button" class="btn soft" onclick="askLeave()">পদ ছাড়ার আবেদন</button>'}`,
@@ -1397,12 +1481,12 @@ function drawAdmin() {
           <label class="text-xs font-bold">আরো ছবি যোগ করুন<input type="file" accept="image/*" multiple class="inp" onchange="addMore('${x.id}', this)"></label>` : '')).join('') || none),
     staff: () => `<form class="grid gap-2" onsubmit="addStaff(event)">
         <select id="st-donor" class="inp" required><option value="">সদস্য বাছাই করুন *</option>${[...d].sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${x.id}" ${x.id === staffPick ? 'selected' : ''}>${esc(x.name)} — ${esc(x.phone)}</option>`).join('')}</select>
-        <select id="st-role" class="inp"><option value="moderator">Moderator</option><option value="officer">Officer</option></select>
+        <select id="st-role" class="inp"><option value="moderator">Moderator</option><option value="officer">Officer</option>${owner ? '<option value="admin">Admin (সব ক্ষমতা)</option>' : ''}</select>
         <input id="st-email" type="email" class="inp" required placeholder="তার Gmail *" autocomplete="off">
         <input id="st-pass" class="inp" required minlength="8" placeholder="Temporary password *" autocomplete="off" oninput="passCheck(this)"><span id="st-pass-rules" class="grid text-xs font-bold"></span>
         <button class="btn red">পদ দিন</button></form>` +
-      (staff.map(s => row(`<b>${esc(s.name || (s.role === 'admin' ? 'Admin' : '—'))}</b> • ${esc(s.role)}<br>${esc(s.email)}`,
-        s.role === 'admin' ? '' : `<button class="btn soft" onclick="removeStaff('${s.user_id}')">পদ বাদ</button>`) +
+      (staff.map(s => row(`<b>${esc(s.name || (s.role === 'admin' ? 'Admin' : '—'))}</b> • ${s.owner ? 'প্রধান Admin' : esc(s.role)}<br>${esc(s.email)}`,
+        s.owner || (s.role === 'admin' && !owner) ? '' : `<button class="btn soft" onclick="removeStaff('${s.user_id}')">পদ বাদ</button>`) +
         (s.leave_reason ? row(`<b>পদ ছাড়ার আবেদন:</b> ${esc(s.leave_reason)}`, `<button class="btn red" onclick="decideLeave('${s.user_id}', true)">মঞ্জুর</button><button class="btn soft" onclick="decideLeave('${s.user_id}', false)">বাতিল</button>`) : '')).join('') || none),
     requests: () => r.map(x => row(`<b>${esc(x.blood)}</b> • ${esc(x.hospital)}<br><a class="underline" href="tel:${esc(x.phone)}">${esc(x.phone)}</a> • ${x.open ? 'open' : 'closed'}`,
       (x.open ? `<button class="btn red" onclick="foundRequest('${x.id}')">পাওয়া গেছে</button>` : '') + del('requests', x.id))).join('') || none,
@@ -1418,8 +1502,8 @@ function drawAdmin() {
   };
   window.donorRows = () => d.filter(x => (!donorFilter || (donorFilter === 'new' ? isNew(x, newFrom) : x.status === donorFilter)) && `${x.name} ${x.phone} ${x.blood} ${place(x)}`.toLowerCase().includes(find.toLowerCase())).map(donor).join('') || none;
   const groups = role === 'officer'
-    ? [['add', 'fa-user-plus', 'Donor যোগ', ['add']], ['requests', 'fa-droplet', 'আবেদন', ['requests']], ['more', 'fa-ellipsis', 'আরও', ['more']]]
-    : [['home', 'fa-house', 'Home', ['home']], ['pending', 'fa-users', 'সদস্য', ['pending', 'donors', 'add']], ['requests', 'fa-droplet', 'আবেদন', ['requests']], ['more', 'fa-ellipsis', 'আরও', ['more', 'notice', 'gallery', 'services', 'feedback', 'blacklist', ...(role === 'admin' ? ['staff'] : [])]]];
+    ? [['add', 'fa-user-plus', 'Donor যোগ', ['add']], ['requests', 'fa-droplet', 'আবেদন', ['requests']], ['more', 'fa-ellipsis', 'আরও', ['more', 'guide']]]
+    : [['home', 'fa-house', 'Home', ['home']], ['pending', 'fa-users', 'সদস্য', ['pending', 'donors', 'add']], ['requests', 'fa-droplet', 'আবেদন', ['requests']], ['more', 'fa-ellipsis', 'আরও', ['more', 'guide', 'notice', 'gallery', 'services', 'feedback', 'blacklist', ...(role === 'admin' ? ['staff'] : [])]]];
   if (!groups.some(x => x[3].includes(tab))) tab = groups[0][0];
   const current = groups.find(x => x[3].includes(tab));
   const sub = current[0] === 'pending' ? `<div class="flex flex-wrap gap-2 mb-3">${[['pending', `Verify বাকি (${pending.length})`], ['donors', 'সব Donor'], ['add', '+ যোগ করুন']].map(([k, l]) => `<button type="button" class="btn ${tab === k ? 'red' : 'soft'}" onclick="donorFilter='';goTab('${k}')">${l}</button>`).join('')}</div>`
@@ -1533,7 +1617,7 @@ async function setVerified(id, on) {
 }
 
 /* ---------- পদ ও পাসওয়ার্ড ---------- */
-let staffPick = '', staff = [], mustChange = false, leavePending = false;
+let staffPick = '', staff = [], mustChange = false, leavePending = false, owner = false;
 async function askLeave() {
   const reason = prompt('পদ ছাড়ার কারণ লিখুন');
   if (reason === null) return;
@@ -1550,10 +1634,12 @@ async function addStaff(e) {
   if (!sb) return toast('Database ছাড়া হবে না', false);
   const body = { donor_id: $('st-donor').value, role: $('st-role').value, email: $('st-email').value.trim(), password: $('st-pass').value };
   if (!strongPass(body.password)) return toast(PASS_HELP, false);
+  if (body.role === 'admin' && !confirm('Admin সব তথ্য (NID সহ) দেখতে ও মুছতে পারবে। এই ব্যক্তিকে Admin করবেন?')) return;
   const btn = e.target.querySelector('button'); btn.disabled = true;
   const { data: res, error } = await sb.functions.invoke('staff', { body });
   btn.disabled = false;
   if (error) { console.error(error); return toast('"staff" function পাওয়া যায়নি বা চালু নেই', false); }
+  if (res.result === 'limit') return toast('আপনাকে সহ সর্বোচ্চ ৩ জন Admin রাখা যাবে', false);
   if (res.result !== 'ok') return toast(tx(MSG[res.result] || MSG.invalid), false);
   alert(`পদ দেওয়া হয়েছে।\nGmail: ${body.email}\nTemporary password: ${body.password}\nএটি শুধু তাকেই জানান।`);
   staffPick = ''; await load(); await renderAdmin();
